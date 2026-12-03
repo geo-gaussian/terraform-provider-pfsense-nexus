@@ -48,3 +48,7 @@ resource "pfsense_wireguard_peer" "test" {
   enabled    = true
   allowedips = [{ address = "198.18.1.0/24" }]
 }
+
+data "pfsense_wireguard_tunnel_conf" "test" {
+  name = pfsense_wireguard_tunnel.test.name
+}

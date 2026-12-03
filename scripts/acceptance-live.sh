@@ -2,7 +2,13 @@
 set -eu
 
 pid=
+plugin_pid=
 stop_forward() {
+	if [ -n "$plugin_pid" ]; then
+		set -- $plugin_pid
+		kill "$@" 2> /dev/null || true
+		plugin_pid=
+	fi
 	if [ -n "$pid" ]; then
 		kill "$pid" 2> /dev/null || true
 		wait "$pid" 2> /dev/null || true
@@ -33,6 +39,19 @@ start_forward() {
 		--parameters "host=$PFSENSE_FIREWALL_IP,portNumber=$remote_port,localPortNumber=$local_port" \
 		> "$RUNNER_TEMP/acceptance-ssm.log" 2>&1 &
 	pid=$!
+	attempt=0
+	while [ "$attempt" -lt 60 ]; do
+		plugin_pid=$(pgrep -P "$pid" || true)
+		[ -n "$plugin_pid" ] && return 0
+		if ! kill -0 "$pid" 2> /dev/null; then
+			echo "SSM port forwarding stopped unexpectedly" >&2
+			return 1
+		fi
+		attempt=$((attempt + 1))
+		sleep 1
+	done
+	echo "Session Manager plugin did not start" >&2
+	return 1
 }
 
 wait_for_endpoint() {
@@ -63,4 +82,4 @@ start_forward 8443 18444
 wait_for_endpoint 18444
 export TF_ACC=1 PFSENSE_ACC_DISPOSABLE=1 PFSENSE_ACC_USERNAME=admin PFSENSE_ACC_INSECURE=true
 export PFSENSE_ACC_URL=https://127.0.0.1:18444
-go test -count=1 -run '^TestAccWireGuardLifecycle$' -v .
+go test -count=1 -run '^TestAcc(FirewallAliasLifecycle|WireGuardLifecycle|DataSources|EphemeralKeyPair)$' -v .

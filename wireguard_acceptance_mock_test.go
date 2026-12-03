@@ -32,6 +32,9 @@ func TestTerraformWireGuardAcceptanceMock(t *testing.T) {
 		}
 		path := strings.TrimPrefix(req.URL.Path, "/api/device/pfsense/localhost/api")
 		switch {
+		case path == "/vpn/wg/tunnel/tun_wg0/conf" && req.Method == http.MethodGet && tunnel != nil:
+			conf := "[Interface]\nPrivateKey = " + tunnel.Privatekey + "\n"
+			writeWireGuardMock(t, w, api.WGTunnelConf{Conf: &conf})
 		case path == "/vpn/wg" && req.Method == http.MethodGet:
 			tunnels := []api.WGTunnel{}
 			peers := []api.WGPeer{}

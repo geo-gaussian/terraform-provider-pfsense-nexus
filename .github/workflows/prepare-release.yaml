@@ -27,7 +27,7 @@ jobs:
         id: tag
         env:
           RELEASE_TAG: ${{ inputs.tag }}
-        run: sh scripts/resolve-release-tag.sh
+        run: scripts/resolve-release-tag.sh
 
   validate:
     needs: resolve
@@ -63,7 +63,7 @@ jobs:
         env:
           RELEASE_TAG: ${{ inputs.tag }}
           EXPECTED_COMMIT: ${{ needs.resolve.outputs.commit }}
-        run: sh ../scripts/resolve-release-tag.sh
+        run: ../scripts/resolve-release-tag.sh
 
       - name: Set up Go
         uses: actions/setup-go@v7

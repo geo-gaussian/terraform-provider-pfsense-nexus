@@ -6,6 +6,7 @@ import (
 	"crypto/rand"
 	"encoding/base64"
 	"encoding/json"
+	"strings"
 	"testing"
 	"time"
 
@@ -90,6 +91,7 @@ func (h *acceptanceHarness) requireWireGuardState(t *testing.T, peerKey string) 
 						PublicKey string `json:"publickey"`
 						Descr     string `json:"descr"`
 						Enable    bool   `json:"enable"`
+						JSON      string `json:"json"`
 					} `json:"values"`
 				} `json:"resources"`
 			} `json:"root_module"`
@@ -107,10 +109,17 @@ func (h *acceptanceHarness) requireWireGuardState(t *testing.T, peerKey string) 
 			found[resource.Address] = resource.Values.Name == "tun_wg0" && resource.Values.Descr == h.description
 		case "pfsense_wireguard_peer.test":
 			found[resource.Address] = resource.Values.PublicKey == peerKey && resource.Values.Descr == h.description
+		case "data.pfsense_wireguard_tunnel_conf.test":
+			var config struct {
+				Conf string `json:"conf"`
+			}
+			found[resource.Address] = json.Unmarshal([]byte(resource.Values.JSON), &config) == nil &&
+				strings.Contains(config.Conf, h.secrets[0])
 		}
 	}
 	for _, name := range []string{
 		"pfsense_wireguard_settings.test", "pfsense_wireguard_tunnel.test", "pfsense_wireguard_peer.test",
+		"data.pfsense_wireguard_tunnel_conf.test",
 	} {
 		if !found[name] {
 			t.Fatalf("missing or unexpected WireGuard state for %s", name)

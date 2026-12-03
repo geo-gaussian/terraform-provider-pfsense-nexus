@@ -55,6 +55,7 @@ override.tf.json
 terraform.rc
 *.tfrc
 !/tests/terraform/terraform.tfrc
+!/tests/terraform/list/terraform.tfrc
 
 # Editor/IDE
 .vscode/*

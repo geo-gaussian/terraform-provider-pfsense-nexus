@@ -247,7 +247,7 @@ The opt-in alias and WireGuard tests exercise create, refresh, update, import
 and destroy through Terraform against a Nexus appliance. They check Terraform
 state and verify that the managed objects are absent after destruction. Both
 harnesses also run against mock servers in the offline suite. The alias test
-has not yet been verified against an appliance.
+passed on a disposable pfSense Plus 26.07.2 AWS instance.
 
 Use only an isolated, disposable appliance with test-only credentials. The alias
 test changes firewall configuration and initiates filter reloads; it does not
@@ -268,14 +268,29 @@ For WireGuard configuration testing on a **fresh** disposable appliance:
 TF_ACC=1 PFSENSE_ACC_DISPOSABLE=1 go test -count=1 -run '^TestAccWireGuardLifecycle$' -v .
 ```
 
+The following additional tests exercise the read-only data sources and the
+WireGuard ephemeral key-pair resource. They are included in the automated
+workflow:
+
+```sh
+TF_ACC=1 PFSENSE_ACC_DISPOSABLE=1 go test -count=1 -run '^TestAcc(DataSources|EphemeralKeyPair)$' -v .
+```
+
+The ephemeral key-pair test passed on a disposable pfSense Plus 26.07.2 AWS
+instance. On the same trial, five read-only data sources returned HTTP 400 or
+an invalid JSON response: firmware information, HAProxy resolver statistics,
+interface statistics, the IPsec widget and UPnP configuration. Their live
+behaviour remains under investigation.
+
 The WireGuard test refuses an appliance with existing tunnels or peers, changes
 the global settings, and creates a tunnel and peer with generated test keys. It
-does not test a VPN handshake. Terraform cannot reset the global settings on
-destroy, and failed or interrupted operations can leave untracked resources;
-always dispose of the appliance, including after a successful test. A manual
-equivalent lifecycle was tested on a disposable pfSense Plus 26.07.2 AWS
-instance. The automated harness has also passed once on a fresh instance
-provisioned and bootstrapped locally using the AWS acceptance configuration.
+also reads the tunnel's rendered configuration, which may contain a private key
+in Terraform state. It does not test a VPN handshake. Terraform cannot reset
+the global settings on destroy, and failed or interrupted operations can leave
+untracked resources; always dispose of the appliance, including after a
+successful test. The lifecycle was tested on a disposable pfSense Plus 26.07.2
+AWS instance before the tunnel configuration data-source check was added. That
+check failed on a later live trial and remains under investigation.
 
 The alias test uses a random alias name, refuses to modify an existing alias, and
 attempts cleanup even after a failure, including when Terraform state is lost.
@@ -285,16 +300,19 @@ configuration if cleanup fails; dispose of the appliance afterwards.
 
 ### ☁️ Automated AWS acceptance
 
-The main-only [acceptance workflow](.github/workflows/acceptance.yaml) provisions
-a fresh pfSense Plus appliance and an SSM relay for each push to `main`.
+The [build and deploy workflow](.github/workflows/build-and-deploy.yaml)
+provisions a fresh pfSense Plus appliance and an SSM relay for each push to
+`main`.
 Pull requests run the offline suite only and receive no acceptance AWS
 credentials. The appliance and relay have public addresses for outbound access,
 but their security groups expose no public inbound ports. The appliance accepts
 GUI and Nexus traffic only from the relay. The workflow enables Nexus and adds a
-relay-only WAN rule using GUI form automation, then runs the WireGuard test over
-an SSM tunnel. This GUI bootstrap is not a documented Netgate API and may break
-when appliance versions change. It has passed one local live trial but has not
-yet been verified end to end in GitHub Actions.
+relay-only WAN rule using GUI form automation, then runs the acceptance tests
+over an SSM tunnel. This GUI bootstrap is not a documented Netgate API and may
+break when appliance versions change. It has passed one local live trial but has
+not yet been verified end to end in GitHub Actions.
+The expanded test selection currently fails in the live trial described above;
+do not treat the automated acceptance workflow as verified.
 
 The workflow attempts immediate instance destruction, including after failure.
 An independent AWS Lambda runs every 15 minutes and terminates expired,
