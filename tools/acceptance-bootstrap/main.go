@@ -20,6 +20,10 @@ func main() {
 }
 
 func run() error {
+	return runWithCookieJar(cookiejar.New)
+}
+
+func runWithCookieJar(newJar func(*cookiejar.Options) (*cookiejar.Jar, error)) error {
 	password := os.Getenv("PFSENSE_ACC_PASSWORD")
 	source := os.Getenv("PFSENSE_RELAY_IP")
 	base, err := url.Parse(os.Getenv("PFSENSE_GUI_URL"))
@@ -29,7 +33,7 @@ func run() error {
 	if password == "" || net.ParseIP(source) == nil || net.ParseIP(source).To4() == nil {
 		return errors.New("a disposable password and the relay IPv4 address are required")
 	}
-	jar, err := cookiejar.New(nil)
+	jar, err := newJar(nil)
 	if err != nil {
 		return fmt.Errorf("create cookie jar: %w", err)
 	}

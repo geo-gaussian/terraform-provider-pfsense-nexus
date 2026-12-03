@@ -16,6 +16,7 @@ type mockGUI struct {
 	enabled     bool
 	ruleSaved   bool
 	ruleApplied bool
+	source      string
 }
 
 func (g *mockGUI) fixture(w http.ResponseWriter, name string) {
@@ -47,6 +48,9 @@ func (g *mockGUI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodGet || g.fail == "login" {
 			g.fixture(w, "login")
 		} else {
+			if r.Form.Get("usernamefld") != "admin" || r.Form.Get("passwordfld") != "test-password" {
+				g.t.Error("unexpected login credentials")
+			}
 			g.fixture(w, "home")
 		}
 	case "/system_advanced_nexus.php":
@@ -75,7 +79,11 @@ func (g *mockGUI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			g.fixture(w, "rule")
 			return
 		}
-		if r.Form.Get("src") != "relay-address" || r.Form.Get("dstbeginport_cust") != "8443" ||
+		source := g.source
+		if source == "" {
+			source = "relay-address"
+		}
+		if r.Form.Get("src") != source || r.Form.Get("dstbeginport_cust") != "8443" ||
 			r.Form.Get("dstendport_cust") != "8443" || r.Form.Get("proto") != "tcp" {
 			g.t.Error("unexpected rule")
 		}
