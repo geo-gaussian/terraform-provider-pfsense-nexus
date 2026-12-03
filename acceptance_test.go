@@ -36,7 +36,7 @@ func acceptanceEnvironment(config acceptanceConfig, cliConfig, providerDir, desc
 		"PFSENSE_TEST_PROVIDER_DIR="+providerDir, "TF_VAR_nexus_url="+config.url,
 		"TF_VAR_nexus_username="+config.username, "TF_VAR_nexus_password="+config.password,
 		"TF_VAR_nexus_insecure="+strconv.FormatBool(config.insecure), "TF_VAR_alias_name="+config.name,
-		"TF_VAR_alias_description="+description,
+		"TF_VAR_alias_description="+description, "TF_VAR_wireguard_description="+description,
 	)
 }
 
@@ -48,6 +48,8 @@ type acceptanceHarness struct {
 	providerDir string
 	description string
 	api         *api.ClientWithResponses
+	extraEnv    []string
+	secrets     []string
 }
 
 func newAcceptanceHarness(t *testing.T, config acceptanceConfig) *acceptanceHarness {
@@ -81,11 +83,15 @@ func (h *acceptanceHarness) run(args ...string) ([]byte, error) {
 	defer cancel()
 	cmd := exec.CommandContext(ctx, h.terraform, args...)
 	cmd.Dir = h.dir
-	cmd.Env = acceptanceEnvironment(h.config, h.cliConfig, h.providerDir, h.description)
+	cmd.Env = append(acceptanceEnvironment(h.config, h.cliConfig, h.providerDir, h.description), h.extraEnv...)
 	output, err := cmd.CombinedOutput()
 	if err != nil {
+		message := strings.ReplaceAll(string(output), h.config.password, "[redacted]")
+		for _, secret := range h.secrets {
+			message = strings.ReplaceAll(message, secret, "[redacted]")
+		}
 		return nil, fmt.Errorf("terraform %s: %w\n%s",
-			strings.Join(args, " "), err, strings.ReplaceAll(string(output), h.config.password, "[redacted]"))
+			strings.Join(args, " "), err, message)
 	}
 	return output, nil
 }
@@ -225,7 +231,8 @@ func runAliasAcceptance(t *testing.T, config acceptanceConfig) {
 	}
 }
 
-func TestAccFirewallAliasLifecycle(t *testing.T) {
+func acceptanceConfigFromEnvironment(t *testing.T) acceptanceConfig {
+	t.Helper()
 	if os.Getenv("TF_ACC") != "1" {
 		t.Skip("set TF_ACC=1 to run live acceptance tests")
 	}
@@ -246,6 +253,11 @@ func TestAccFirewallAliasLifecycle(t *testing.T) {
 	default:
 		t.Fatal("PFSENSE_ACC_INSECURE must be true or false")
 	}
+	return config
+}
+
+func TestAccFirewallAliasLifecycle(t *testing.T) {
+	config := acceptanceConfigFromEnvironment(t)
 	var suffix [8]byte
 	if _, err := rand.Read(suffix[:]); err != nil {
 		t.Fatalf("generate alias name: %v", err)

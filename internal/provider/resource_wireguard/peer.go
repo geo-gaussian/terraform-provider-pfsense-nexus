@@ -229,6 +229,8 @@ func (m *peerModel) fromAPI(ctx context.Context, value *api.WGPeer) error {
 	m.PersistentKeepalive = stringValue(value.Persistentkeepalive)
 	if value.Presharedkey != nil && *value.Presharedkey != "" {
 		m.PresharedKey = types.StringValue(*value.Presharedkey)
+	} else if m.PresharedKey.IsUnknown() {
+		m.PresharedKey = types.StringNull()
 	}
 	addresses, err := addressListValue(ctx, value.Allowedips)
 	if err != nil {

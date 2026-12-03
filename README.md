@@ -14,11 +14,13 @@ It uses Netgate's OpenAPI specification and HashiCorp's Terraform Plugin
 Framework.
 
 **Status:** Login and alias listing have been tested on one real appliance.
-Firewall, WireGuard and DNS service mutations, and read-only data sources other
-than alias listing, have only been tested against mock servers. WireGuard key
-generation and resource discovery are also mock-tested only. Do not use these
-resources on a production firewall. Verify API behaviour, compatibility, and
-recovery in an isolated environment first.
+One disposable pfSense Plus 26.07.2 AWS instance was used to test WireGuard
+settings creation and tunnel and peer creation, refresh, update, import and
+deletion. A VPN handshake was not tested. Firewall and DNS service mutations,
+read-only data sources other than alias listing, WireGuard key generation and
+resource discovery have only been tested against mock servers. Do not use
+these resources on a production firewall. Verify API behaviour,
+compatibility, and recovery in an isolated environment first.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the component and request lifecycle
 overview.

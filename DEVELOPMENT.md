@@ -243,15 +243,15 @@ behaviour and relevant failure cases.
 
 ## 🖥️ Live acceptance tests
 
-The opt-in alias test exercises create, refresh, update, import and destroy
-through Terraform against a Nexus appliance. It checks Terraform state and
-verifies that the alias is absent after destruction. The same harness runs
-against a mock server in the offline suite. The live test and its cleanup have
-not yet been verified against an appliance.
+The opt-in alias and WireGuard tests exercise create, refresh, update, import
+and destroy through Terraform against a Nexus appliance. They check Terraform
+state and verify that the managed objects are absent after destruction. Both
+harnesses also run against mock servers in the offline suite. The alias test
+has not yet been verified against an appliance.
 
-Use only an isolated, disposable appliance with test-only credentials. The test
-changes firewall configuration and initiates filter reloads; it does not verify
-reload completion. Never run it against a production firewall. Set
+Use only an isolated, disposable appliance with test-only credentials. The alias
+test changes firewall configuration and initiates filter reloads; it does not
+verify reload completion. Never run these tests against a production firewall. Set
 `PFSENSE_ACC_URL`, `PFSENSE_ACC_USERNAME` and `PFSENSE_ACC_PASSWORD` in the
 environment without recording their values in shell history or logs. TLS
 certificate verification is enabled by default; set `PFSENSE_ACC_INSECURE` to
@@ -262,7 +262,21 @@ Then run:
 TF_ACC=1 PFSENSE_ACC_DISPOSABLE=1 go test -count=1 -run '^TestAccFirewallAliasLifecycle$' -v .
 ```
 
-The test uses a random alias name, refuses to modify an existing alias, and
+For WireGuard configuration testing on a **fresh** disposable appliance:
+
+```sh
+TF_ACC=1 PFSENSE_ACC_DISPOSABLE=1 go test -count=1 -run '^TestAccWireGuardLifecycle$' -v .
+```
+
+The WireGuard test refuses an appliance with existing tunnels or peers, changes
+the global settings, and creates a tunnel and peer with generated test keys. It
+does not test a VPN handshake. Terraform cannot reset the global settings on
+destroy, and failed or interrupted operations can leave untracked resources;
+always dispose of the appliance, including after a successful test. A manual
+equivalent lifecycle was tested on a disposable pfSense Plus 26.07.2 AWS
+instance; the automated harness itself has only been run against a mock.
+
+The alias test uses a random alias name, refuses to modify an existing alias, and
 attempts cleanup even after a failure, including when Terraform state is lost.
 An interrupted process, an unavailable API, or a failed import or reload can
 still leave changes behind. Inspect the reported alias and appliance
@@ -270,8 +284,9 @@ configuration if cleanup fails; dispose of the appliance afterwards.
 
 Live CI and appliance provisioning are not implemented. The intended hybrid
 workflow keeps mock tests on pull requests and runs live tests only on trusted
-pushes to `main`. AWS provisioning requires a Marketplace subscription,
-verified Nexus activation, private connectivity and cost safeguards before
+pushes to `main`. An AWS trial reached Nexus privately through an SSM relay
+after enabling Nexus and adding a scoped firewall rule. Automatic provisioning
+still requires verified bootstrap, reliable cleanup and cost safeguards before
 automatic runs can be enabled. Do not expose credentials or the appliance to
 untrusted pull request code. Live provider-process coverage is not collected by
 the current harness.

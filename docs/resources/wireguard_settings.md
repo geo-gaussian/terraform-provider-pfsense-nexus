@@ -2,8 +2,8 @@
 
 Manages the global WireGuard settings singleton.
 
-!> WireGuard operations have only been tested against mock servers. Appliance
-behaviour and compatibility remain unverified.
+!> Settings creation has been tested on one disposable pfSense Plus 26.07.2 AWS
+instance. Other appliance versions and a VPN handshake remain unverified.
 
 ## 🧪 Example Usage
 

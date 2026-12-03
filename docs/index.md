@@ -12,8 +12,10 @@ other read-only data sources return JSON for use with Terraform's
 [`ephemeral-resources/`](ephemeral-resources/), and
 [`data-sources/`](data-sources/) for details.
 
-!> Firewall, WireGuard and DNS service mutations have only been tested against
-mock servers. Do not use these resources on a production firewall.
+!> Firewall and DNS service mutations have only been tested against mock
+servers. WireGuard configuration lifecycles have also been tested on one
+disposable pfSense Plus 26.07.2 AWS instance, without a VPN handshake. Do not
+use these resources on a production firewall.
 
 Terraform 1.8 or later is required; WireGuard ephemeral key generation requires
 Terraform 1.10 or later, and list-resource discovery requires 1.14 or later.

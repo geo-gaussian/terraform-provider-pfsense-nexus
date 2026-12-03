@@ -90,6 +90,19 @@ func TestTunnelAndPeerModelConversions(t *testing.T) {
 	}
 }
 
+func TestPeerReadResolvesUnknownPresharedKey(t *testing.T) {
+	empty := ""
+	for _, secret := range []*string{nil, &empty} {
+		peer := peerModel{PresharedKey: types.StringUnknown()}
+		if err := peer.fromAPI(context.Background(), &api.WGPeer{Publickey: "peer", Presharedkey: secret}); err != nil {
+			t.Fatal(err)
+		}
+		if !peer.PresharedKey.IsNull() {
+			t.Fatal("omitted or empty preshared key must resolve an unknown value to null")
+		}
+	}
+}
+
 func TestTunnelAndPeerToAPIRejectInvalidAddressLists(t *testing.T) {
 	ctx := context.Background()
 	wrongTypeList := types.ListValueMust(types.StringType, []attr.Value{types.StringValue("not an object")})
