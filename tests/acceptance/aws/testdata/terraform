@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+printf 'terraform %s\n' "$*" >> "$MOCK_CALLS"
+exit "${MOCK_TERRAFORM_FAILURE:-0}"

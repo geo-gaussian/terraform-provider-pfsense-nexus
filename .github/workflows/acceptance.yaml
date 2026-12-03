@@ -1,0 +1,82 @@
+name: Live WireGuard acceptance
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  wireguard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_REGION: ${{ vars.ACCEPTANCE_AWS_REGION }}
+      AWS_DEFAULT_REGION: ${{ vars.ACCEPTANCE_AWS_REGION }}
+      ACCEPTANCE_VPC_ID: ${{ vars.ACCEPTANCE_VPC_ID }}
+      TF_VAR_region: ${{ vars.ACCEPTANCE_AWS_REGION }}
+      TF_VAR_account_id: ${{ vars.ACCEPTANCE_AWS_ACCOUNT_ID }}
+      TF_VAR_subnet_id: ${{ vars.ACCEPTANCE_SUBNET_ID }}
+      TF_VAR_vpc_id: ${{ vars.ACCEPTANCE_VPC_ID }}
+      TF_VAR_firewall_security_group_id: ${{ vars.ACCEPTANCE_FIREWALL_SECURITY_GROUP_ID }}
+      TF_VAR_relay_security_group_id: ${{ vars.ACCEPTANCE_RELAY_SECURITY_GROUP_ID }}
+      TF_VAR_relay_instance_profile: ${{ vars.ACCEPTANCE_RELAY_INSTANCE_PROFILE }}
+      TF_VAR_pfsense_ami: ${{ vars.ACCEPTANCE_PFSENSE_AMI }}
+      TF_VAR_relay_ami: ${{ vars.ACCEPTANCE_RELAY_AMI }}
+      TF_VAR_run_id: ${{ github.run_id }}-${{ github.run_attempt }}
+      TF_IN_AUTOMATION: "1"
+    steps:
+      - name: Check out trusted main commit
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.11.4
+          terraform_wrapper: false
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ secrets.ACCEPTANCE_AWS_ROLE_ARN }}
+          aws-region: ${{ vars.ACCEPTANCE_AWS_REGION }}
+          allowed-account-ids: ${{ vars.ACCEPTANCE_AWS_ACCOUNT_ID }}
+          role-session-name: acceptance-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Install Session Manager plugin
+        run: sh scripts/acceptance-ssm-install.sh
+
+      - name: Generate disposable credentials and expiry
+        run: sh scripts/acceptance-provision.sh
+
+      - name: Provision disposable instances
+        run: sh scripts/acceptance-instances.sh
+
+      - name: Bootstrap and test WireGuard
+        run: sh scripts/acceptance-live.sh
+
+      - name: Refresh AWS credentials for teardown
+        if: always()
+        uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ secrets.ACCEPTANCE_AWS_ROLE_ARN }}
+          aws-region: ${{ vars.ACCEPTANCE_AWS_REGION }}
+          allowed-account-ids: ${{ vars.ACCEPTANCE_AWS_ACCOUNT_ID }}
+          role-session-name: cleanup-${{ github.run_id }}-${{ github.run_attempt }}
+          unset-current-credentials: true
+
+      - name: Destroy this run's instances
+        if: always()
+        run: sh scripts/acceptance-cleanup.sh

@@ -113,7 +113,7 @@ jobs:
         run: go mod download
 
       - name: Run tooling tests
-        run: node --test scripts/*.test.ts
+        run: node --test scripts/*.test.ts tests/acceptance/aws/*.test.mjs tests/acceptance/aws/janitor/*.test.mjs
 
       - name: Run race tests and produce coverage reports
         run: pnpm run coverage

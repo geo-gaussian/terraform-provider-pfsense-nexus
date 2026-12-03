@@ -25,7 +25,7 @@
 		"format": "pnpm run format:prettier && pnpm run format:python",
 		"format:prettier": "prettier --write '**/*.{js,ts,json,sh}' .githooks/pre-commit",
 		"format:python": "node scripts/format-python.ts --write",
-		"test": "node --test scripts/*.test.ts && go test -race ./...",
+		"test": "node --test scripts/*.test.ts tests/acceptance/aws/*.test.mjs tests/acceptance/aws/janitor/*.test.mjs && go test -race ./...",
 		"coverage": "go test -race -coverprofile=coverage.raw.out ./... && go run ./tools/coverage coverage.raw.out coverage-report",
 		"setup-hooks": "node scripts/install-hooks.ts"
 	},
