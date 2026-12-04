@@ -13,14 +13,13 @@ controller. WireGuard key generation is available as an ephemeral resource.
 It uses Netgate's OpenAPI specification and HashiCorp's Terraform Plugin
 Framework.
 
-**Status:** Login and alias listing have been tested on one real appliance.
-One disposable pfSense Plus 26.07.2 AWS instance was used to test WireGuard
-settings creation and tunnel and peer creation, refresh, update, import and
-deletion. A VPN handshake was not tested. Firewall and DNS service mutations,
-read-only data sources other than alias listing, WireGuard key generation and
-resource discovery have only been tested against mock servers. Do not use
-these resources on a production firewall. Verify API behaviour,
-compatibility, and recovery in an isolated environment first.
+**Status:** Disposable pfSense Plus 26.07.2 AWS trials passed for alias,
+schedule, disabled limiter, mDNS and WireGuard lifecycles, and WireGuard
+ephemeral key generation. A VPN handshake, active limiter traffic and filter
+reload completion were not tested. Live data-source and discovery tests
+reported unresolved API failures; other managed resources remain mock-tested
+only. Do not use these resources on a production firewall. Verify API
+behaviour, compatibility and recovery in an isolated environment first.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the component and request lifecycle
 overview.
@@ -258,8 +257,8 @@ This is not a full pfSense backup. Terraform emits sensitive attributes as
 other fields. Generated configuration may need manual corrections. The output
 can still contain identifying or sensitive configuration, so protect it and
 do not commit secrets. Generated import identities include the controller
-endpoint and are specific to that endpoint. Discovery and code generation
-have only been tested against mock servers.
+endpoint and are specific to that endpoint. Live discovery reported unresolved
+API failures; see [DEVELOPMENT.md](DEVELOPMENT.md) for details.
 
 ## 📄 API specification and generation
 
@@ -298,9 +297,10 @@ scripts under `.specify/scripts/` are exempt from the no-inline-program rule.
 The tests check formatting and use mock HTTP servers; when the Terraform CLI is
 available they also exercise create, update, import, refresh, and destroy
 through the actual provider protocol. They do not replace live acceptance tests.
-An opt-in live alias acceptance test exists, but is not yet run in CI or
-verified against an appliance. See [DEVELOPMENT.md](DEVELOPMENT.md) for setup
-and safety requirements.
+The live acceptance job runs after successful lint and tests on `main` pushes
+or on demand for a selected repository branch. The current live suite has
+unresolved failures and is not a required pull request check. See
+[DEVELOPMENT.md](DEVELOPMENT.md) for setup and safety requirements.
 The installed Git hook checks staged lines and sizes, then runs lint and tests
 on the working tree. CI builds first, then runs lint and tests in parallel and
 produces coverage reports; the default-branch ruleset requires the lint job.
@@ -326,10 +326,10 @@ mock HTTP servers and spawn a separate, uninstrumented provider process; they
 are neither live acceptance tests nor a measurement of that process's
 coverage. Manually observed API operations are identified separately in the
 API report and do not imply live acceptance coverage. Live acceptance coverage
-remains unavailable until appliance tests run and child-process coverage
-collection is implemented. A future live job must build an instrumented
-provider with `go build -cover`, collect its data using `GOCOVERDIR`, convert
-it with `go tool covdata textfmt`, and upload that separate profile with an
+remains unavailable because the live job does not collect child-process
+coverage. To report it, the job must build an instrumented provider with
+`go build -cover`, collect its data using `GOCOVERDIR`, convert it with
+`go tool covdata textfmt`, and upload that separate profile with an
 `acceptance` Codecov flag. It must not reuse the unit profile.
 Unit tests simulate some dependency failures that current implementations
 cannot produce. Full statement coverage does not guarantee every branch is
@@ -362,11 +362,9 @@ checks that the provider call exists; maintainers must verify that the
 referenced tests actually exercise each operation. Generated client methods
 alone do not count as support.
 
-Future acceptance tests can run as a separate workflow job against an isolated,
-disposable pfSense instance with test-only credentials. If they become a release
-requirement, add them to the reusable validation workflow and ensure they run
-for manual releases. Do not expose test credentials or an appliance to untrusted
-pull request code.
+The acceptance job uses a disposable pfSense appliance and test-only
+credentials. It does not run as part of reusable release validation. Do not
+expose test credentials or an appliance to untrusted pull request code.
 
 The repository prefers tabs displayed at two columns for project-owned code
 and JSON. YAML, Terraform, and Markdown use two-space indentation; Go follows

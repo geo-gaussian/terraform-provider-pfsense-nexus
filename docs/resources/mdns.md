@@ -2,8 +2,8 @@
 
 Manages the global multicast DNS service configuration.
 
-!> This resource has only been tested against mock servers. Appliance
-behaviour and compatibility remain unverified.
+!> The mDNS lifecycle passed on a disposable pfSense Plus 26.07.2 AWS
+appliance. Compatibility with other appliance versions remains unverified.
 
 ## 🧪 Example Usage
 

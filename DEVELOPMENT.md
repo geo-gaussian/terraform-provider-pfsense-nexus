@@ -342,13 +342,15 @@ TF_ACC=1 PFSENSE_ACC_DISPOSABLE=1 go test -count=1 -run '^TestAccListResources$'
 ### ☁️ Automated AWS acceptance
 
 The [build and deploy workflow](.github/workflows/build-and-deploy.yaml)
-provisions a fresh pfSense Plus appliance and an SSM relay for each push to
-`main`. To run it on demand, select a branch of this repository when dispatching
-the workflow and enable `run-acceptance`. Pull requests run the offline suite
-only, and acceptance is not a required pull request check. The single-job
-workflow runs the selected branch's code with provisioning credentials, so
-only trusted contributors must be allowed to modify and dispatch branches.
-The workflow does not select code from forks.
+runs acceptance for pushes to `main`. To run it on demand, select a branch of
+this repository when dispatching the workflow and enable `run-acceptance`.
+Both paths wait for the build, lint and test jobs to succeed before provisioning
+a fresh pfSense Plus appliance and an SSM relay. If a prerequisite fails or is
+skipped, acceptance is skipped. Pull requests run the offline suite only, and
+acceptance is not a required pull request check. The single acceptance job runs
+the selected branch's code with provisioning credentials, so only trusted
+contributors must be allowed to modify and dispatch branches. The workflow does
+not select code from forks.
 
 A temporary GitHub Actions trial of the previous isolated branch workflow
 reached the live tests, but failed on the API responses described above.

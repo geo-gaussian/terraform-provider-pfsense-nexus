@@ -2,8 +2,10 @@
 
 Manages a firewall alias on the controller's local firewall.
 
-!> Experimental: create, update, delete, and firewall reloads have only been
-tested against mock servers. Do not use this resource on a production firewall.
+!> Experimental: the alias lifecycle passed on a disposable pfSense Plus
+26.07.2 AWS appliance, but filter reload completion was not checked. Other
+appliance versions remain unverified. Do not use this resource on a production
+firewall.
 
 ## 🧪 Example Usage
 

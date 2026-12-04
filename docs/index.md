@@ -12,10 +12,10 @@ other read-only data sources return JSON for use with Terraform's
 [`ephemeral-resources/`](ephemeral-resources/), and
 [`data-sources/`](data-sources/) for details.
 
-!> Firewall and DNS service mutations have only been tested against mock
-servers. WireGuard configuration lifecycles have also been tested on one
-disposable pfSense Plus 26.07.2 AWS instance, without a VPN handshake. Do not
-use these resources on a production firewall.
+!> Alias, schedule, disabled limiter, mDNS and WireGuard lifecycles passed on a
+disposable pfSense Plus 26.07.2 AWS appliance. Other managed mutations remain
+mock-tested only; a VPN handshake and filter reload completion were not tested.
+Do not use these resources on a production firewall.
 
 Terraform 1.8 or later is required; WireGuard ephemeral key generation requires
 Terraform 1.10 or later, and list-resource discovery requires 1.14 or later.
@@ -85,9 +85,9 @@ and status, VPN status/configuration, DHCP leases, system health, and
 monitoring information.
 These data sources do not apply configuration or reload the firewall.
 WireGuard status omits key material; full configuration and rendered tunnel
-configuration outputs are sensitive. All data sources other than alias
-listing have only been tested against mock servers; appliance behaviour and
-compatibility remain unverified.
+configuration outputs are sensitive. Live testing reported unresolved failures
+for several data sources; broader appliance behaviour and compatibility remain
+unverified. See [DEVELOPMENT.md](../DEVELOPMENT.md) for details.
 
 ## ⚙️ Argument Reference
 
