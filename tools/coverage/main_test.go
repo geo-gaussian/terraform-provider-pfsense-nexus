@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"go/ast"
 	"go/parser"
 	"go/token"
@@ -16,6 +17,7 @@ func TestEvidenceKeysAreSorted(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+
 	for _, decl := range file.Decls {
 		gen, ok := decl.(*ast.GenDecl)
 		if !ok || gen.Tok != token.VAR {
@@ -56,6 +58,44 @@ func TestEvidenceKeysAreSorted(t *testing.T) {
 		}
 	}
 	t.Fatal("implemented evidence map not found")
+}
+
+func TestWriteAcceptanceCoverage(t *testing.T) {
+	t.Chdir(t.TempDir())
+	if err := os.WriteFile("custom.go", []byte("package example\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	raw := "mode: set\n" + module + "custom.go:1.1,2.1 3 1\n" + module + "custom.go:2.1,3.1 2 0\n"
+	if err := os.WriteFile("raw.out", []byte(raw), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := writeAcceptanceCoverage("raw.out", "report"); err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(filepath.Join("report", "badges", "acceptance.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var result badge
+	if err := json.Unmarshal(data, &result); err != nil {
+		t.Fatal(err)
+	}
+	if result.Label != "acceptance" || result.Message != "60.00%" || result.Color != "orange" {
+		t.Fatalf("unexpected acceptance badge: %+v", result)
+	}
+	profile, err := os.ReadFile(filepath.Join("report", "acceptance.out"))
+	if err != nil || string(profile) != raw {
+		t.Fatalf("unexpected acceptance profile: %q, %v", profile, err)
+	}
+	if err := os.WriteFile("empty.out", []byte("mode: set\n"+module+"custom.go:1.1,2.1 3 0\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := writeAcceptanceCoverage("empty.out", "empty"); err == nil {
+		t.Fatal("accepted a profile without covered statements")
+	}
+	if err := writeAcceptanceCoverage("missing.out", "missing"); err == nil {
+		t.Fatal("accepted a missing profile")
+	}
 }
 
 func TestCoverageBadgeBoundaries(t *testing.T) {

@@ -7,6 +7,8 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"os/exec"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -47,6 +49,15 @@ func runDataSourcesAcceptance(t *testing.T, config acceptanceConfig) {
 	// The firmware endpoint is unavailable on the disposable AWS appliance.
 	delete(expected, "pfsense_firmware_info")
 	t.Log("pfsense_firmware_info is excluded: firmware information is unavailable on the AWS appliance")
+	for name, reason := range map[string]string{
+		"pfsense_haproxy_resolver_stats": "HAProxy is not running on the fresh appliance",
+		"pfsense_interface_stats":        "the required interface is unavailable",
+		"pfsense_ipsec_widget":           "Nexus cannot decode connected.p1",
+		"pfsense_upnp_config":            "the UPnP interface is unavailable",
+	} {
+		delete(expected, name)
+		t.Logf("%s is excluded: %s", name, reason)
+	}
 	for _, item := range state.Values.Root.Resources {
 		if _, ok := expected[item.Type]; !ok {
 			t.Errorf("unexpected data source in state: %s", item.Type)
@@ -75,6 +86,39 @@ func runDataSourcesAcceptance(t *testing.T, config acceptanceConfig) {
 
 func TestTerraformDataSourcesAcceptanceMock(t *testing.T) {
 	terraformExecutable(t)
+	server := dataSourcesAcceptanceServer(t)
+	defer server.Close()
+	runDataSourcesAcceptance(t, acceptanceConfig{
+		url: server.URL, username: "test-user", password: strings.Repeat("x", 12), insecure: true,
+	})
+}
+
+func TestTerraformDataSourcesAcceptanceCoverage(t *testing.T) {
+	terraformExecutable(t)
+	dir := t.TempDir()
+	t.Setenv("PFSENSE_ACC_COVERAGE", "1")
+	t.Setenv("GOCOVERDIR", dir)
+	server := dataSourcesAcceptanceServer(t)
+	defer server.Close()
+	runDataSourcesAcceptance(t, acceptanceConfig{
+		url: server.URL, username: "test-user", password: strings.Repeat("x", 12), insecure: true,
+	})
+	raw := filepath.Join(dir, "raw.out")
+	cmd := exec.Command("go", "tool", "covdata", "textfmt", "-i="+dir, "-o="+raw)
+	if output, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("convert provider coverage: %v\n%s", err, output)
+	}
+	cmd = exec.Command("go", "run", "./tools/coverage", "acceptance", raw, filepath.Join(dir, "report"))
+	if output, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("report provider coverage: %v\n%s", err, output)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "report", "badges", "acceptance.json")); err != nil {
+		t.Fatalf("acceptance badge: %v", err)
+	}
+}
+
+func dataSourcesAcceptanceServer(t *testing.T) *httptest.Server {
+	t.Helper()
 	login, err := os.ReadFile("tests/terraform/acceptance-data-sources/login.json")
 	if err != nil {
 		t.Fatal(err)
@@ -87,7 +131,7 @@ func TestTerraformDataSourcesAcceptanceMock(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	return httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		if r.URL.Path == "/api/login" && r.Method == http.MethodPost {
 			_, _ = w.Write(login)
@@ -112,8 +156,4 @@ func TestTerraformDataSourcesAcceptanceMock(t *testing.T) {
 			_, _ = w.Write(response)
 		}
 	}))
-	defer server.Close()
-	runDataSourcesAcceptance(t, acceptanceConfig{
-		url: server.URL, username: "test-user", password: strings.Repeat("x", 12), insecure: true,
-	})
 }

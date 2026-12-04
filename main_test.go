@@ -60,7 +60,12 @@ func buildTerraformProvider(t *testing.T, providerDir string) {
 	if err := os.Mkdir(providerDir, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	build := exec.Command("go", "build", "-o", filepath.Join(providerDir, "terraform-provider-pfsense-nexus"), ".")
+	args := []string{"build"}
+	if os.Getenv("PFSENSE_ACC_COVERAGE") == "1" {
+		args = append(args, "-cover", "-coverpkg=./...")
+	}
+	args = append(args, "-o", filepath.Join(providerDir, "terraform-provider-pfsense-nexus"), ".")
+	build := exec.Command("go", args...)
 	if output, err := build.CombinedOutput(); err != nil {
 		t.Fatalf("build provider: %v\n%s", err, output)
 	}

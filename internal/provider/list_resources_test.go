@@ -16,7 +16,7 @@ import (
 	"github.com/geo-gaussian/terraform-provider-pfsense-nexus/internal/api"
 )
 
-func prepareTerraformQueryFixture(t *testing.T) (string, string) {
+func prepareTerraformQueryFixture(t *testing.T, queryFile string) (string, string) {
 	t.Helper()
 	terraform, err := exec.LookPath("terraform")
 	if err != nil {
@@ -60,7 +60,7 @@ func prepareTerraformQueryFixture(t *testing.T) (string, string) {
 			t.Fatal(err)
 		}
 	}
-	query, err := os.ReadFile(filepath.Join(root, "examples", "discovery", "discover.tfquery.hcl"))
+	query, err := os.ReadFile(filepath.Join(root, queryFile))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -83,7 +83,12 @@ func prepareTerraformQueryFixture(t *testing.T) (string, string) {
 	if runtime.GOOS == "windows" {
 		binary += ".exe"
 	}
-	build := exec.Command("go", "build", "-o", binary, ".")
+	args := []string{"build"}
+	if os.Getenv("PFSENSE_ACC_COVERAGE") == "1" {
+		args = append(args, "-cover", "-coverpkg=./...")
+	}
+	args = append(args, "-o", binary, ".")
+	build := exec.Command("go", args...)
 	build.Dir = root
 	if output, err := build.CombinedOutput(); err != nil {
 		t.Fatalf("build provider: %v\n%s", err, output)
@@ -92,7 +97,7 @@ func prepareTerraformQueryFixture(t *testing.T) (string, string) {
 }
 
 func TestTerraformQueryGeneratesConfiguration(t *testing.T) {
-	terraform, dir := prepareTerraformQueryFixture(t)
+	terraform, dir := prepareTerraformQueryFixture(t, "examples/discovery/discover.tfquery.hcl")
 	var unexpected atomic.Bool
 	var aliasDetails atomic.Int32
 	server := httptest.NewTLSServer(queryFixtureHandler(t, &unexpected, &aliasDetails))

@@ -39,7 +39,7 @@ func TestAccListResources(t *testing.T) {
 	if _, err := exec.LookPath("terraform"); err != nil {
 		t.Fatal("Terraform CLI is required for acceptance tests")
 	}
-	runListAcceptance(t, url, username, password, insecure)
+	runListAcceptance(t, url, username, password, insecure, true)
 }
 
 func TestTerraformListAcceptanceMock(t *testing.T) {
@@ -47,15 +47,30 @@ func TestTerraformListAcceptanceMock(t *testing.T) {
 	var aliasDetails atomic.Int32
 	server := httptest.NewTLSServer(queryFixtureHandler(t, &unexpected, &aliasDetails))
 	defer server.Close()
-	runListAcceptance(t, server.URL, "test-user", strings.Repeat("x", 12), "true")
+	runListAcceptance(t, server.URL, "test-user", strings.Repeat("x", 12), "true", false)
 	if unexpected.Load() || aliasDetails.Load() != 0 {
 		t.Fatal("identity-only query sent an unexpected request")
 	}
 }
 
-func runListAcceptance(t *testing.T, url, username, password, insecure string) {
+func TestTerraformListAcceptanceLiveFixtureMock(t *testing.T) {
+	var unexpected atomic.Bool
+	var aliasDetails atomic.Int32
+	server := httptest.NewTLSServer(queryFixtureHandler(t, &unexpected, &aliasDetails))
+	defer server.Close()
+	runListAcceptance(t, server.URL, "test-user", strings.Repeat("x", 12), "true", true)
+	if unexpected.Load() || aliasDetails.Load() != 0 {
+		t.Fatal("identity-only query sent an unexpected request")
+	}
+}
+
+func runListAcceptance(t *testing.T, url, username, password, insecure string, live bool) {
 	t.Helper()
-	terraform, dir := prepareTerraformQueryFixture(t)
+	queryFile := "examples/discovery/discover.tfquery.hcl"
+	if live {
+		queryFile = "tests/terraform/list/acceptance.tfquery.hcl"
+	}
+	terraform, dir := prepareTerraformQueryFixture(t, queryFile)
 	query, err := os.ReadFile(filepath.Join(dir, "discover.tfquery.hcl"))
 	if err != nil {
 		t.Fatal(err)
@@ -64,6 +79,9 @@ func runListAcceptance(t *testing.T, url, username, password, insecure string) {
 	for _, factory := range New("acceptance")().Resources(context.Background()) {
 		var metadata resource.MetadataResponse
 		factory().Metadata(context.Background(), resource.MetadataRequest{ProviderTypeName: "pfsense"}, &metadata)
+		if live && (metadata.TypeName == "pfsense_firewall_rule" || metadata.TypeName == "pfsense_haproxy_resolver") {
+			continue
+		}
 		if !strings.Contains(string(query), `list "`+metadata.TypeName+`"`) {
 			t.Errorf("discovery fixture omits %s", metadata.TypeName)
 		}

@@ -176,8 +176,8 @@ the provider protocol. The installed pre-commit hook checks staged line and
 size limits, then runs lint and tests on the working tree. CI builds first,
 then runs lint and tests in parallel; the default-branch ruleset requires both
 jobs. On `main` pushes and opted-in manual branch runs, acceptance follows
-successful lint and tests using a disposable appliance. The live suite has
-unresolved failures. See [DEVELOPMENT.md](DEVELOPMENT.md) for acceptance
+successful lint and tests using a disposable appliance. Known failing cases are
+temporarily excluded. See [DEVELOPMENT.md](DEVELOPMENT.md) for acceptance
 details, size limits and checker scope.
 
 ```mermaid
@@ -188,6 +188,7 @@ flowchart LR
   Test --> Acceptance
   Lint --> Pages[Pages deployment job]
   Test --> Pages
+  Acceptance --> Pages
   Pages --> Current{Main commit still current?}
   Current -->|Yes| Deploy[Deploy coverage badges]
   Current -->|No| Skip[Skip deployment]
@@ -195,8 +196,9 @@ flowchart LR
 
 The acceptance job runs for `main` pushes or opted-in manual runs, after both
 lint and tests succeed. The Pages job runs only for pushes to `main` after
-both succeed. Pull requests, tag pushes and reusable release validation run
-neither job.
+both succeed and acceptance finishes. If acceptance fails, its badge is
+unavailable; unit and API badges can still be published. Pull requests, tag
+pushes and reusable release validation run neither job.
 
 ## 📦 Release flow
 

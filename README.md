@@ -1,7 +1,7 @@
 # 🌐 Terraform Provider for pfSense Nexus
 
 [![Unit coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fgeo-gaussian.github.io%2Fterraform-provider-pfsense-nexus%2Funit.json)](https://app.codecov.io/gh/geo-gaussian/terraform-provider-pfsense-nexus)
-[![Live acceptance coverage unavailable](https://img.shields.io/badge/acceptance-unavailable-lightgrey)](#-coverage)
+[![Live acceptance coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fgeo-gaussian.github.io%2Fterraform-provider-pfsense-nexus%2Facceptance.json)](#-coverage)
 [![Nexus API coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fgeo-gaussian.github.io%2Fterraform-provider-pfsense-nexus%2Fapi.json)](#-coverage)
 
 This experimental provider manages firewall aliases, NAT and filter rules,
@@ -298,8 +298,8 @@ The tests check formatting and use mock HTTP servers; when the Terraform CLI is
 available they also exercise create, update, import, refresh, and destroy
 through the actual provider protocol. They do not replace live acceptance tests.
 The live acceptance job runs after successful lint and tests on `main` pushes
-or on demand for a selected repository branch. The current live suite has
-unresolved failures and is not a required pull request check. See
+or on demand for a selected repository branch. Known failing cases are
+temporarily excluded, and acceptance is not a required pull request check. See
 [DEVELOPMENT.md](DEVELOPMENT.md) for setup and safety requirements.
 The installed Git hook checks staged lines and sizes, then runs lint and tests
 on the working tree. CI builds first, then runs lint and tests in parallel and
@@ -319,18 +319,18 @@ under `coverage-report/`:
   The percentage is implemented operations divided by all documented
   operations, not the percentage of API fields or behaviours implemented.
 - `badges/`: Shields endpoint JSON for unit and API coverage, plus an
-  unavailable acceptance badge.
+  unavailable acceptance badge until a successful live run supplies one.
 
 Unit coverage includes in-process mock tests. The Terraform protocol tests use
 mock HTTP servers and spawn a separate, uninstrumented provider process; they
 are neither live acceptance tests nor a measurement of that process's
 coverage. Manually observed API operations are identified separately in the
-API report and do not imply live acceptance coverage. Live acceptance coverage
-remains unavailable because the live job does not collect child-process
-coverage. To report it, the job must build an instrumented provider with
-`go build -cover`, collect its data using `GOCOVERDIR`, convert it with
-`go tool covdata textfmt`, and upload that separate profile with an
-`acceptance` Codecov flag. It must not reuse the unit profile.
+API report and do not imply live acceptance coverage. The live job instruments
+provider subprocesses, collects their counters with `GOCOVERDIR`, and publishes
+a separate filtered statement profile. The acceptance badge measures covered
+statements in the provider binary's non-generated project code, not API
+operations or the percentage of features tested. Excluded tests contribute no
+live coverage. The profile does not reuse unit coverage.
 Unit tests simulate some dependency failures that current implementations
 cannot produce. Full statement coverage does not guarantee every branch is
 tested or replace live acceptance testing.
@@ -343,11 +343,12 @@ repository secrets, so uploads can be unavailable. Upload errors do not block
 CI; inspect the upload step and Codecov to confirm delivery. Do not share the
 token in issues, logs, or configuration files.
 
-To publish the unit and API badges, enable GitHub Pages in repository settings
-and select **GitHub Actions** as the source. After lint and tests pass on a
-push to `main`, the workflow deploys badge data to Pages. Until the first
-successful deployment, those badges may show an error. Badges reflect the
-latest successful main-branch deployment, not pull requests. Shields and Pages
+To publish the badges, enable GitHub Pages in repository settings and select
+**GitHub Actions** as the source. After lint and tests pass on a push to `main`,
+the workflow waits for acceptance and deploys badge data to Pages. If
+acceptance fails, its badge shows unavailable rather than a partial result.
+Manual branch runs upload a coverage artefact but do not publish badges. Until
+the first successful deployment, badges may show an error. Shields and Pages
 caches can delay updates. The badge colours are green at 95% or above,
 yellow-green at 80%, yellow at 70%, orange at 50%, and red below 50%;
 unavailable is grey.

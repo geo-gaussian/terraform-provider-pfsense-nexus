@@ -272,8 +272,8 @@ The following additional tests exercise the read-only data sources and the
 WireGuard ephemeral key-pair resource. They are included in the automated
 workflow. The `pfsense_firmware_info` data source is explicitly excluded from
 live acceptance because the AWS appliance reports that firmware information is
-unavailable for its hardware model. Its successful live behaviour is not
-verified; the other data sources remain in the acceptance fixture.
+unavailable for its hardware model. Four other failing data sources are
+temporarily excluded from the fixture, as described below.
 
 ```sh
 TF_ACC=1 PFSENSE_ACC_DISPOSABLE=1 go test -count=1 -run '^TestAcc(DataSources|EphemeralKeyPair)$' -v .
@@ -283,7 +283,8 @@ The ephemeral key-pair test passed on a disposable pfSense Plus 26.07.2 AWS
 instance. On the same trial, four other read-only data sources returned HTTP
 400: HAProxy was not running; interface statistics and UPnP configuration
 reported missing interfaces; and the IPsec widget reported an API-side JSON
-decoding error. These failures remain unresolved.
+decoding error. These four cases are disabled in the live fixture until the
+appliance prerequisites or API behaviour are resolved.
 
 The WireGuard test refuses an appliance with existing tunnels or peers, changes
 the global settings, and creates a tunnel and peer with generated test keys. It
@@ -327,13 +328,15 @@ pfSense Plus 26.07.2 AWS instance. It does not exercise active traffic:
 TF_ACC=1 PFSENSE_ACC_DISPOSABLE=1 go test -count=1 -run '^TestAccFirewallLimiterLifecycle$' -v .
 ```
 
-The discovery test queries all registered list resource types and checks the
+The discovery test queries the supported list resource types and checks the
 mDNS and WireGuard settings identities. On the live appliance, discovery failed
 because the HAProxy response omitted its resolver list and firewall rules
 contained duplicate identifiers. A subsequent trial confirmed that four
 non-read-only WAN rules shared an identifier. These failures remain unresolved;
 discovery deliberately reports them rather than assuming an omitted list is
-empty or merging ambiguous rule identities:
+empty or merging ambiguous rule identities. The live fixture temporarily
+excludes HAProxy resolver and firewall rule discovery; the offline mock test
+still exercises all list resource types:
 
 ```sh
 TF_ACC=1 PFSENSE_ACC_DISPOSABLE=1 go test -count=1 -run '^TestAccListResources$' -v ./internal/provider
@@ -352,9 +355,9 @@ the selected branch's code with provisioning credentials, so only trusted
 contributors must be allowed to modify and dispatch branches. The workflow does
 not select code from forks.
 
-A temporary GitHub Actions trial of the previous isolated branch workflow
-reached the live tests, but failed on the API responses described above.
-The simplified automatic and manual workflows remain unverified on GitHub.
+A temporary GitHub Actions trial of the simplified manual workflow passed the
+remaining live tests and produced a separate coverage artefact. The automatic
+`main` run and Pages publication remain unverified.
 
 The appliance and relay have public addresses for outbound access, but their
 security groups expose no public inbound ports. The
@@ -365,8 +368,7 @@ over an SSM tunnel. A rejected GUI login is retried twice, 45 seconds apart,
 to allow the appliance to initialise its disposable password; other bootstrap
 errors fail immediately. This GUI bootstrap is not a documented Netgate API and may
 break when appliance versions change. It has passed local and temporary GitHub
-Actions trials. The expanded test selection currently fails on the appliance
-responses described above; do not treat the acceptance suite as passing.
+Actions trials. The disabled cases remain unresolved.
 
 The workflow attempts immediate instance destruction, including after failure.
 An independent AWS Lambda runs every 15 minutes and removes expired,
@@ -386,7 +388,8 @@ instance metadata, Terraform state and runner files may contain it; restrict
 access to these and never upload them as artefacts. A hosted runner is required
 so its temporary files are discarded. The appliance's self-signed certificates
 are accepted only through loopback SSM tunnels. Keep IAM and repository secrets
-away from untrusted code. Live provider-process coverage is not collected.
+away from untrusted code. The live job collects a separate provider-process
+statement-coverage profile; it does not measure API or feature coverage.
 
 #### One-time AWS foundation
 

@@ -20,5 +20,5 @@ output "virtual_ips" {
 Manage virtual IPs with the
 [pfsense_firewall_virtual_ip resource](../resources/firewall_virtual_ip.md).
 This data source does not apply configuration or reload the firewall. It is
-included in a live suite with unresolved failures; broader appliance behaviour
-and compatibility remain unverified.
+included in the live suite; broader appliance behaviour and compatibility remain
+unverified.
