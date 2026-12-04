@@ -80,7 +80,7 @@ func TestWriteAcceptanceCoverage(t *testing.T) {
 	if err := json.Unmarshal(data, &result); err != nil {
 		t.Fatal(err)
 	}
-	if result.Label != "acceptance" || result.Message != "60.00%" || result.Color != "orange" {
+	if result.Label != "Quality Assurance" || result.Message != "60.00%" || result.Color != "orange" {
 		t.Fatalf("unexpected acceptance badge: %+v", result)
 	}
 	profile, err := os.ReadFile(filepath.Join("report", "acceptance.out"))
@@ -95,6 +95,30 @@ func TestWriteAcceptanceCoverage(t *testing.T) {
 	}
 	if err := writeAcceptanceCoverage("missing.out", "missing"); err == nil {
 		t.Fatal("accepted a missing profile")
+	}
+}
+
+func TestWriteCoverageBadgeLabels(t *testing.T) {
+	dir := t.TempDir()
+	if _, _, err := writeCoverageBadges(dir, 3, 4, len(implemented)*2); err != nil {
+		t.Fatal(err)
+	}
+	for name, want := range map[string]badge{
+		"unit.json":       {SchemaVersion: 1, Label: "Continuous Integration", Message: "75.00%", Color: "yellow"},
+		"api.json":        {SchemaVersion: 1, Label: "Implementation", Message: "50.00%", Color: "orange"},
+		"acceptance.json": {SchemaVersion: 1, Label: "Quality Assurance", Message: "unavailable", Color: "lightgrey"},
+	} {
+		data, err := os.ReadFile(filepath.Join(dir, "badges", name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got badge
+		if err := json.Unmarshal(data, &got); err != nil {
+			t.Fatal(err)
+		}
+		if got != want {
+			t.Errorf("%s: got %+v, want %+v", name, got, want)
+		}
 	}
 }
 

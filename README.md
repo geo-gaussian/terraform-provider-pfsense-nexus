@@ -1,8 +1,9 @@
 # 🌐 Terraform Provider for pfSense Nexus
 
-[![Unit coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fgeo-gaussian.github.io%2Fterraform-provider-pfsense-nexus%2Funit.json)](https://app.codecov.io/gh/geo-gaussian/terraform-provider-pfsense-nexus)
-[![Live acceptance coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fgeo-gaussian.github.io%2Fterraform-provider-pfsense-nexus%2Facceptance.json)](#-coverage)
-[![Nexus API coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fgeo-gaussian.github.io%2Fterraform-provider-pfsense-nexus%2Fapi.json)](#-coverage)
+[![Continuous Integration coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fgeo-gaussian.github.io%2Fterraform-provider-pfsense-nexus%2Funit.json)](https://app.codecov.io/gh/geo-gaussian/terraform-provider-pfsense-nexus)
+[![Quality Assurance coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fgeo-gaussian.github.io%2Fterraform-provider-pfsense-nexus%2Facceptance.json)](#-coverage)
+[![Implementation coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fgeo-gaussian.github.io%2Fterraform-provider-pfsense-nexus%2Fapi.json)](#-coverage)
+[![Licence: BSD 3-Clause](https://img.shields.io/badge/license-BSD--3--Clause-blue)](LICENSE)
 
 This experimental provider manages firewall aliases, NAT and filter rules,
 schedules, traffic shapers, limiters, packet-flow exporters, virtual IPs,
@@ -321,6 +322,10 @@ under `coverage-report/`:
   operations, not the percentage of API fields or behaviours implemented.
 - `badges/`: Shields endpoint JSON for unit and API coverage, plus an
   unavailable acceptance badge until a successful live run supplies one.
+
+The badges label these measurements **Continuous Integration** (unit statement
+coverage), **Quality Assurance** (live acceptance statement coverage) and
+**Implementation** (documented API operations supported by the provider).
 
 Unit coverage includes in-process mock tests. The Terraform protocol tests use
 mock HTTP servers and spawn a separate, uninstrumented provider process; they

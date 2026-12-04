@@ -222,7 +222,7 @@ func writeAcceptanceCoverage(rawPath, dir string) error {
 	if covered == 0 {
 		return fmt.Errorf("acceptance profile contains no covered statements")
 	}
-	value, err := coverageBadge("acceptance", covered, total)
+	value, err := coverageBadge("Quality Assurance", covered, total)
 	if err != nil {
 		return err
 	}
@@ -253,15 +253,15 @@ func printCoverage(covered, total int64, unit, api badge, operations int) {
 }
 
 func writeCoverageBadges(dir string, covered, total int64, operations int) (badge, badge, error) {
-	unit, err := coverageBadge("unit", covered, total)
+	unit, err := coverageBadge("Continuous Integration", covered, total)
 	if err != nil {
 		return badge{}, badge{}, err
 	}
-	api, err := coverageBadge("Nexus API", int64(len(implemented)), int64(operations))
+	api, err := coverageBadge("Implementation", int64(len(implemented)), int64(operations))
 	if err != nil {
 		return badge{}, badge{}, err
 	}
-	acceptance, err := coverageBadge("acceptance", 0, 0)
+	acceptance, err := coverageBadge("Quality Assurance", 0, 0)
 	if err != nil {
 		return badge{}, badge{}, err
 	}
