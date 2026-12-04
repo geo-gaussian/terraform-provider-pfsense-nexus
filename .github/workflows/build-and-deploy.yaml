@@ -150,7 +150,7 @@ jobs:
 
   acceptance:
     if: (github.ref == 'refs/heads/main' && github.event_name == 'push') || inputs.run-acceptance
-    needs: test
+    needs: [test, lint]
     runs-on: ubuntu-latest
     timeout-minutes: 90
     environment: acceptance-provision
