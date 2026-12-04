@@ -174,8 +174,8 @@ the specification.
 Tests use mock HTTP servers; when Terraform is available, tests also exercise
 the provider protocol. The installed pre-commit hook checks staged line and
 size limits, then runs lint and tests on the working tree. CI builds first,
-then runs lint and tests in parallel; the default-branch ruleset requires the
-lint job. On `main` pushes and opted-in manual branch runs, acceptance follows
+then runs lint and tests in parallel; the default-branch ruleset requires both
+jobs. On `main` pushes and opted-in manual branch runs, acceptance follows
 successful lint and tests using a disposable appliance. The live suite has
 unresolved failures. See [DEVELOPMENT.md](DEVELOPMENT.md) for acceptance
 details, size limits and checker scope.

@@ -120,7 +120,7 @@ conceal an oversized staged file. The hook then runs the full lint and test
 commands on the working tree; unstaged changes can therefore also block a
 commit. Run `pnpm run setup-hooks` after cloning to install the hook. The CI
 lint job runs the working-tree checks, and the default-branch ruleset requires
-that job to pass before merging.
+both lint and tests to pass before merging.
 
 ## 🔌 Adding a New Resource via `tfplugingen-openapi`
 

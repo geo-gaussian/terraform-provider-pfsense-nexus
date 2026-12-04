@@ -303,7 +303,7 @@ unresolved failures and is not a required pull request check. See
 [DEVELOPMENT.md](DEVELOPMENT.md) for setup and safety requirements.
 The installed Git hook checks staged lines and sizes, then runs lint and tests
 on the working tree. CI builds first, then runs lint and tests in parallel and
-produces coverage reports; the default-branch ruleset requires the lint job.
+produces coverage reports; the default-branch ruleset requires both jobs.
 
 ## 📊 Coverage
 
