@@ -3,10 +3,119 @@ import { spawnSync } from "node:child_process";
 import * as fs from "node:fs";
 import { tmpdir } from "node:os";
 import * as path from "node:path";
-import { test } from "node:test";
+import { test, type TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
+
+function releaseRepository(t: TestContext) {
+	const dir = fs.mkdtempSync(path.join(tmpdir(), "pfsense-release-remote-"));
+	t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+	const remote = path.join(dir, "remote.git");
+	const work = path.join(dir, "work");
+	fs.mkdirSync(work);
+	const git = (cwd: string, ...args: string[]) => {
+		const result = spawnSync("git", args, { cwd, encoding: "utf8" });
+		assert.equal(result.status, 0, result.stderr);
+		return result.stdout.trim();
+	};
+	git(dir, "init", "--bare", "-q", remote);
+	git(work, "init", "-q", "-b", "main");
+	git(work, "config", "user.name", "Test");
+	git(work, "config", "user.email", "test@example.invalid");
+	git(work, "commit", "--allow-empty", "-qm", "fixture");
+	git(work, "remote", "add", "origin", remote);
+	git(work, "push", "-q", "origin", "main");
+	return { dir, remote, work, git, commit: git(work, "rev-parse", "HEAD") };
+}
+
+test("release selection pins the current main commit", (t) => {
+	const { dir, work, git, commit } = releaseRepository(t);
+	const output = path.join(dir, "output");
+	const select = (extra: Record<string, string> = {}) => {
+		fs.writeFileSync(output, "");
+		return spawnSync(path.join(root, "scripts/select-release-commit.sh"), [], {
+			cwd: work,
+			encoding: "utf8",
+			env: {
+				...process.env,
+				GITHUB_REF: "refs/heads/main",
+				GITHUB_SHA: commit,
+				GITHUB_OUTPUT: output,
+				RELEASE_TAG: "v1.2.3",
+				...extra,
+			},
+		});
+	};
+	assert.equal(select().status, 0);
+	assert.equal(fs.readFileSync(output, "utf8"), `commit=${commit}\n`);
+	const invalidInputs: Record<string, string>[] = [
+		{ RELEASE_TAG: "1.2.3" },
+		{ RELEASE_TAG: "v-bad\ninjection" },
+		{ GITHUB_REF: "refs/heads/feature" },
+	];
+	for (const extra of invalidInputs) {
+		assert.notEqual(select(extra).status, 0);
+		assert.equal(fs.readFileSync(output, "utf8"), "");
+	}
+	git(work, "commit", "--allow-empty", "-qm", "new main");
+	git(work, "push", "-q", "origin", "main");
+	const stale = select();
+	assert.notEqual(stale.status, 0);
+	assert.match(stale.stderr, /Main changed/);
+	assert.equal(fs.readFileSync(output, "utf8"), "");
+	git(work, "remote", "set-url", "origin", path.join(work, "missing-remote"));
+	assert.notEqual(select().status, 0);
+	assert.equal(fs.readFileSync(output, "utf8"), "");
+});
+
+test("release tagging protects existing tags and permits same-run retries", (t) => {
+	const { remote, work, git, commit } = releaseRepository(t);
+	const create = (tag: string, runId = "123") =>
+		spawnSync(path.join(root, "scripts/create-release-tag.sh"), [], {
+			cwd: work,
+			encoding: "utf8",
+			env: {
+				...process.env,
+				RELEASE_TAG: tag,
+				EXPECTED_COMMIT: commit,
+				GITHUB_RUN_ID: runId,
+			},
+		});
+	assert.equal(create("v1.2.3").status, 0);
+	assert.equal(git(work, "rev-parse", "refs/tags/v1.2.3^{commit}"), commit);
+	git(work, "tag", "-d", "v1.2.3");
+	assert.equal(create("v1.2.3").status, 0);
+	const otherRun = create("v1.2.3", "456");
+	assert.notEqual(otherRun.status, 0);
+	assert.match(otherRun.stderr, /already exists/);
+	git(work, "tag", "v1.2.4");
+	git(work, "push", "-q", "origin", "refs/tags/v1.2.4");
+	assert.notEqual(create("v1.2.4").status, 0);
+	git(work, "commit", "--allow-empty", "-qm", "new main");
+	git(work, "push", "-q", "origin", "main");
+	assert.equal(create("v1.2.3").status, 0);
+	git(work, "tag", "-a", "v1.2.7", "-m", "Prepared by GitHub Actions run 123");
+	git(work, "push", "-q", "origin", "refs/tags/v1.2.7");
+	assert.notEqual(create("v1.2.7").status, 0);
+	const stale = create("v1.2.5");
+	assert.notEqual(stale.status, 0);
+	assert.match(stale.stderr, /Main changed/);
+	assert.notEqual(
+		spawnSync("git", [
+			"--git-dir",
+			remote,
+			"show-ref",
+			"--verify",
+			"refs/tags/v1.2.5",
+		]).status,
+		0,
+	);
+	git(work, "remote", "set-url", "origin", path.join(work, "missing-remote"));
+	const unavailable = create("v1.2.6");
+	assert.notEqual(unavailable.status, 0);
+	assert.match(unavailable.stderr, /Could not check the remote/);
+});
 
 test("Go format check reports unformatted files and formatter failures", (t) => {
 	const dir = fs.mkdtempSync(path.join(tmpdir(), "pfsense-gofmt-"));

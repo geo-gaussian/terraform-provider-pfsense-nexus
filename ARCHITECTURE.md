@@ -187,30 +187,35 @@ flowchart LR
   Build --> Test[Tests and coverage]
   Lint --> Acceptance[Acceptance job]
   Test --> Acceptance
-  Lint --> Pages[Pages deployment job]
-  Test --> Pages
-  Acceptance --> Pages
+  Lint --> Coverage[Prepare badge artefact]
+  Test --> Coverage
+  Acceptance --> Coverage
+  Coverage --> Pages[Pages deployment job]
   Pages --> Current{Main commit still current?}
   Current -->|Yes| Deploy[Deploy coverage badges]
   Current -->|No| Skip[Skip deployment]
 ```
 
 The acceptance job runs for `main` pushes or opted-in manual runs, after both
-lint and tests succeed. The Pages job runs only for pushes to `main` after
-both succeed and acceptance finishes. If acceptance fails, its badge is
-unavailable; unit and API badges can still be published. Pull requests, tag
-pushes and reusable release validation run neither job.
+lint and tests succeed. Badge preparation runs only for pushes to `main` after
+both succeed and acceptance finishes; a separate serialised job deploys the
+artefact after checking that the commit is still current. If acceptance fails,
+its badge is unavailable; unit and API badges can still be published. Pull
+requests, tag pushes and reusable release validation run neither badge job.
 
 ## 📦 Release flow
 
-The manual release workflow resolves an existing version tag to a commit and
-reruns build, lint, and tests on that commit. After validation, it verifies the
-tag still identifies the same commit. GoReleaser builds platform packages,
-signs the checksums, and creates a draft GitHub release. A maintainer reviews
-and publishes the draft. The provider must
-be registered separately in the Terraform Registry; its webhook ingests
-subsequent published releases. Release signing keys and passphrases are kept in
-GitHub Actions secrets, not in the repository.
+The manual release workflow checks and selects the dispatch-time `main` commit
+and reruns build, lint, and tests on it. After validation, it checks that `main`
+has not changed, creates the requested annotated tag without overwriting an
+existing tag, and verifies that the tag identifies the validated commit. The
+check and tag push are not atomic. A retry in the same workflow run can reuse
+its own tag. GoReleaser builds platform packages, signs the checksums, and
+creates a draft GitHub release. A maintainer reviews and publishes the draft.
+The provider must be registered separately in the Terraform Registry; its
+webhook ingests subsequent published releases. Release signing keys and
+passphrases are kept in GitHub Actions secrets, not in the repository. The
+updated release flow has not yet been verified on GitHub Actions.
 
 See the [README](README.md) for development, operational recovery, and release
 instructions, and [Registry documentation](docs/index.md) for provider usage.

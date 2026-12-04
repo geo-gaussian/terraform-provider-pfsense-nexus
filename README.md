@@ -1,8 +1,9 @@
 # 🌐 Terraform Provider for pfSense Nexus
 
-[![Unit coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fgeo-gaussian.github.io%2Fterraform-provider-pfsense-nexus%2Funit.json)](https://app.codecov.io/gh/geo-gaussian/terraform-provider-pfsense-nexus)
-[![Live acceptance coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fgeo-gaussian.github.io%2Fterraform-provider-pfsense-nexus%2Facceptance.json)](#-coverage)
-[![Nexus API coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fgeo-gaussian.github.io%2Fterraform-provider-pfsense-nexus%2Fapi.json)](#-coverage)
+[![Continuous Integration coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fgeo-gaussian.github.io%2Fterraform-provider-pfsense-nexus%2Funit.json)](https://app.codecov.io/gh/geo-gaussian/terraform-provider-pfsense-nexus)
+[![Quality Assurance coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fgeo-gaussian.github.io%2Fterraform-provider-pfsense-nexus%2Facceptance.json)](#-coverage)
+[![Implementation coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fgeo-gaussian.github.io%2Fterraform-provider-pfsense-nexus%2Fapi.json)](#-coverage)
+[![Licence: BSD 3-Clause](https://img.shields.io/badge/license-BSD--3--Clause-blue)](LICENSE)
 
 This experimental provider manages firewall aliases, NAT and filter rules,
 schedules, traffic shapers, limiters, packet-flow exporters, virtual IPs,
@@ -322,6 +323,10 @@ under `coverage-report/`:
 - `badges/`: Shields endpoint JSON for unit and API coverage, plus an
   unavailable acceptance badge until a successful live run supplies one.
 
+The badges label these measurements **Continuous Integration** (unit statement
+coverage), **Quality Assurance** (live acceptance statement coverage) and
+**Implementation** (documented API operations supported by the provider).
+
 Unit coverage includes in-process mock tests. The Terraform protocol tests use
 mock HTTP servers and spawn a separate, uninstrumented provider process; they
 are neither live acceptance tests nor a measurement of that process's
@@ -346,8 +351,9 @@ token in issues, logs, or configuration files.
 
 To publish the badges, enable GitHub Pages in repository settings and select
 **GitHub Actions** as the source. After lint and tests pass on a push to `main`,
-the workflow waits for acceptance and deploys badge data to Pages. If
-acceptance fails, its badge shows unavailable rather than a partial result.
+the workflow waits for acceptance, uploads badge data, and deploys it to Pages
+in a separate serialised job if the commit is still current. If acceptance
+fails, its badge shows unavailable rather than a partial result.
 Manual branch runs upload a coverage artefact but do not publish badges. Until
 the first successful deployment, badges may show an error. Shields and Pages
 caches can delay updates. The badge colours are green at 95% or above,
@@ -388,11 +394,12 @@ changes.
 
 ## 📦 Preparing a release
 
-The build and deploy workflow runs build, lint, and tests on pushes and pull
-requests. Preparing a signed **draft** GitHub release is a separate manual
-workflow; pushing a tag does not create a release. The release workflow reruns
-all three checks on the tagged commit before creating the draft. It does not
-publish the draft automatically. Before tagging:
+The quality assurance CI workflow runs build, lint, and tests on pushes to
+`main`, version-tag pushes, and pull requests targeting `main`. Preparing a
+signed **draft** GitHub release is a separate manual workflow; pushing a tag
+does not create a release. The release workflow reruns all three checks on the
+selected `main` commit before creating its tag and the draft. It does not
+publish the draft automatically. Before releasing:
 
 1. Register the GPG signing public key in the Terraform Registry. Configure
    the GitHub Actions secrets `GPG_PRIVATE_KEY` and `GPG_PASSPHRASE`; never commit
@@ -400,10 +407,16 @@ publish the draft automatically. Before tagging:
 2. Verify the release documentation and experimental warnings, and ensure the
    intended commit has passed checks. The workflow builds Linux, macOS, Windows,
    and FreeBSD packages for AMD64 and ARM64.
-3. Push a new version tag, then run **Prepare release** from GitHub Actions
-   using that existing tag as input. Review the draft release and its signed
-   checksums before publishing it. Do not replace assets of an already published
-   release.
+3. Run **Prepare release** from the `main` branch in GitHub Actions, providing
+   a new version tag beginning with `v`, such as `v1.2.3`. The workflow checks
+   `main` when selecting the commit and again immediately before creating the
+   tag. If it has changed, start a new run. The workflow never overwrites an
+   existing tag. The check and tag push are not atomic, so avoid merging while
+   preparing a release. If a later step fails after creating the tag, re-run
+   the failed jobs in the same workflow run to reuse it; a new run will reject
+   it. If a draft already contains uploaded assets, remove conflicting draft
+   assets before retrying. Review the draft release and its signed checksums
+   before publishing it. Do not replace assets of an already published release.
 4. Register the repository in the Terraform Registry, or let its webhook ingest
    later published releases. After ingestion, test `terraform init` in a fresh
    directory without development overrides.
@@ -411,3 +424,6 @@ publish the draft automatically. Before tagging:
 The workflow embeds the tag version in the provider binary. Local builds report
 `dev`. Signing and publishing require repository and Registry permissions; the
 workflow alone does not configure those permissions or register the provider.
+The updated automatic-tagging release flow has local regression tests but has
+not yet been verified by dispatching it on GitHub Actions. See
+[DEVELOPMENT.md](DEVELOPMENT.md#-testing-release-automation) for those tests.

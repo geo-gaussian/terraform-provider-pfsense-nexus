@@ -166,7 +166,10 @@ resource "aws_iam_role_policy" "github" {
                 statement.Condition.StringEquals["token.actions.githubusercontent.com:repository_owner_id"] == var.github_owner_id &&
                 (try(statement.Condition.StringEquals["token.actions.githubusercontent.com:ref"] == "refs/heads/main", false) ||
                 try(statement.Condition.StringLike["token.actions.githubusercontent.com:ref"] == "refs/heads/*", false)) &&
-                statement.Condition.StringEquals["token.actions.githubusercontent.com:workflow"] == "Build and deploy" &&
+                length(flatten([statement.Condition.StringEquals["token.actions.githubusercontent.com:workflow"]])) > 0 &&
+                alltrue([for workflow in flatten([statement.Condition.StringEquals["token.actions.githubusercontent.com:workflow"]]) :
+                  contains(["Build and deploy", "Quality assurance CI"], workflow)
+                ]) &&
                 statement.Condition.StringEquals["token.actions.githubusercontent.com:environment"] == "acceptance-provision" &&
                 toset(statement.Condition.StringLike["token.actions.githubusercontent.com:sub"]) == toset([
                   "repo:${local.github_immutable_repository}:environment:acceptance-provision",

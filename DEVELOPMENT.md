@@ -344,7 +344,7 @@ TF_ACC=1 PFSENSE_ACC_DISPOSABLE=1 go test -count=1 -run '^TestAccListResources$'
 
 ### ☁️ Automated AWS acceptance
 
-The [build and deploy workflow](.github/workflows/build-and-deploy.yaml)
+The [quality assurance CI workflow](.github/workflows/quality-assurance-ci.yaml)
 runs acceptance for pushes to `main`. To run it on demand, select a branch of
 this repository when dispatching the workflow and enable `run-acceptance`.
 Both paths wait for the build, lint and test jobs to succeed before provisioning
@@ -359,7 +359,9 @@ A temporary GitHub Actions trial of the simplified manual workflow passed the
 remaining live tests and produced a separate coverage artefact. For JSON-based
 data sources, the test checks for valid, non-null JSON, not the contents of
 every response or behaviour across appliance configurations. The automatic
-`main` run and Pages publication remain unverified.
+`main` run passed acceptance and cleanup, but Pages deployment failed while
+looking up the uploaded artefact. The separate deployment job has not yet
+been verified.
 
 The appliance and relay have public addresses for outbound access, but their
 security groups expose no public inbound ports. The
@@ -450,10 +452,13 @@ The `acceptance-provision` environment must permit the repository branches
 that will run acceptance. Apply the foundation with
 `TF_VAR_allow_legacy_main_trust=true`, back up the existing role trust outside
 the repository, and set it to the `github_provisioning_trust_policy` output.
-The trust permits the named workflow and provisioning environment on any
-repository branch. This intentionally grants selected branch code the
-provisioning role's permissions; do not use it for untrusted branches or forks.
-The default GitHub OIDC subject template is sufficient.
+During the workflow rename, the trust permits both `Build and deploy` and
+`Quality assurance CI` in the provisioning environment on any repository
+branch. Update and verify the existing role's trust before merging the renamed
+workflow; otherwise acceptance cannot assume the role. This intentionally
+grants selected branch code the provisioning role's permissions; do not use it
+for untrusted branches or forks. The default GitHub OIDC subject template is
+sufficient.
 
 Set the repository secret `ACCEPTANCE_AWS_ROLE_ARN` to the existing OIDC role
 ARN. Keep the AMI variables consistent with the foundation IAM policy when
@@ -461,5 +466,20 @@ upgrading. A push to `main` then starts the workflow; missing configuration
 causes a visible failure. Verify a successful live run, both normal and
 scheduled cleanup, and alarms before relying on automation. A local trial
 verified immediate appliance termination, scheduled relay termination, root
-volume deletion and SNS test-message delivery. The main-branch workflow itself
-has not yet undergone that end-to-end verification.
+volume deletion and SNS test-message delivery.
+
+## 📦 Testing release automation
+
+The local release-script regression tests use temporary Git repositories and do
+not push tags to GitHub or create releases:
+
+```sh
+node --test scripts/check-automation.test.ts
+```
+
+They cover selection of the current `main` commit, tag creation, same-run
+retries, invalid input, conflicting tags, a changed `main`, and remote errors.
+These tests do not exercise GitHub Actions permissions, signing, GoReleaser
+uploads, or draft publication. The updated automatic-tagging workflow still
+requires an end-to-end GitHub Actions run after it reaches `main`; see
+[README.md](README.md#-preparing-a-release) for the release procedure.
