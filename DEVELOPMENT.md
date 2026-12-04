@@ -343,16 +343,16 @@ TF_ACC=1 PFSENSE_ACC_DISPOSABLE=1 go test -count=1 -run '^TestAccListResources$'
 
 The [build and deploy workflow](.github/workflows/build-and-deploy.yaml)
 provisions a fresh pfSense Plus appliance and an SSM relay for each push to
-`main`. The proposed manual workflow is dispatched from `main` with
-`run-acceptance` enabled and a `target-branch`; an optional
-`target-repository` selects an accessible fork. Pull requests otherwise run
-the offline suite only, and acceptance is not a required pull request check.
-A temporary GitHub Actions branch trial verified trusted provisioning and
-isolated branch execution, but its acceptance tests failed on the live API
-responses described above. The production manual dispatch and automatic
-`main` run still require verification after deployment.
-Do not enable the custom OIDC template until the trusted workflow is deployed
-to `main` and the migration checks below pass.
+`main`. To run it on demand, select a branch of this repository when dispatching
+the workflow and enable `run-acceptance`. Pull requests run the offline suite
+only, and acceptance is not a required pull request check. The single-job
+workflow runs the selected branch's code with provisioning credentials, so
+only trusted contributors must be allowed to modify and dispatch branches.
+The workflow does not select code from forks.
+
+A temporary GitHub Actions trial of the previous isolated branch workflow
+reached the live tests, but failed on the API responses described above.
+The simplified automatic and manual workflows remain unverified on GitHub.
 
 The appliance and relay have public addresses for outbound access, but their
 security groups expose no public inbound ports. The
@@ -393,9 +393,9 @@ Terraform plan and associated IAM policies. It creates a persistent VPC,
 networking, relay IAM role, Lambda, EventBridge schedule, log group, SNS topic
 and CloudWatch alarms, and adds a policy to the existing GitHub OIDC role.
 These resources can incur charges even between runs. Keep foundation state
-secure and durable; do not delete it after applying. The role's trust must
-allow only this repository's `main` branch via GitHub OIDC; the configuration
-checks the trust policy before attaching its permissions.
+secure and durable; do not delete it after applying. The role's trust permits
+the provisioning environment on branches of this repository via GitHub OIDC;
+the configuration checks the trust policy before attaching its permissions.
 
 Set the following Terraform environment variables for an AWS account and
 region where the pfSense Plus Marketplace subscription is active:
@@ -438,52 +438,15 @@ variables from the foundation outputs and the input values above:
 | `ACCEPTANCE_RELAY_INSTANCE_PROFILE` | `relay_instance_profile` output |
 | `ACCEPTANCE_PFSENSE_AMI` | `TF_VAR_pfsense_ami` |
 | `ACCEPTANCE_RELAY_AMI` | `TF_VAR_relay_ami` |
-| `ACCEPTANCE_BRANCH_ROLE_ARN` | `branch_role_arn` output |
 
-Manual branch runs use a separate restricted role, a run-specific GitHub OIDC
-subject, an SSM document with a fixed Nexus destination and a tagged encrypted
-password parameter. The provisioning and cleanup jobs use the
-`acceptance-provision` GitHub environment; branch code must never run there.
-The existing provisioning role trust must be migrated before deploying this
-workflow, or automatic `main` acceptance will fail. The foundation emits a
-`github_provisioning_trust_policy` output for the migration and provides the
-proposed [OIDC subject template](tests/acceptance/aws/foundation/oidc-subject.json).
-Keep the legacy trust during migration, and remove it only after the new
-environment trust and subject template have been verified.
-
-For the migration, use the following order:
-
-1. Apply the foundation with `TF_VAR_allow_legacy_main_trust=true`. Set the
-  existing role's trust to the `github_provisioning_trust_policy` output.
-  Keep the original trust backed up outside the repository. Restrict the
-  `acceptance-provision` environment to `main` and do not add an approval
-  requirement, so automatic pushes remain unattended.
-2. Deploy the workflow to `main`. The transitional trust permits the
-  environment-bound automatic job with the default OIDC template. Manual
-  provisioning refuses to run until it verifies the run-specific subject.
-3. Confirm that all other repository OIDC integrations can use the custom
-  subject, then install the proposed template:
-
-  ```sh
-  gh api --method PUT repos/geo-gaussian/terraform-provider-pfsense-nexus/actions/oidc/customization/sub \
-    --input tests/acceptance/aws/foundation/oidc-subject.json
-  ```
-
-4. Verify a `main` push and a manual branch run, including failure and
-  cleanup. Reapply the foundation with `TF_VAR_allow_legacy_main_trust=false`,
-  then update the existing role's trust from the resulting policy output.
-  Keep the legacy trust disabled after migration.
-
-The role policy passed AWS IAM syntax checks. Temporary GitHub OIDC probes
-confirmed that a matching subject can read its tagged parameter and forward
-traffic through its relay and document. A different subject, another relay,
-another document and the generic remote-forwarding document were denied; an
-attempt to override the fixed destination was rejected. An environment-bound
-role was available to its trusted job but not to an environment-free job.
-Temporary probe resources and configuration were removed. A live invocation
-of the updated janitor also removed an expired session document and parameter.
-The complete workflow, concurrent runs and cancellation still require
-end-to-end validation.
+The `acceptance-provision` environment must permit the repository branches
+that will run acceptance. Apply the foundation with
+`TF_VAR_allow_legacy_main_trust=true`, back up the existing role trust outside
+the repository, and set it to the `github_provisioning_trust_policy` output.
+The trust permits the named workflow and provisioning environment on any
+repository branch. This intentionally grants selected branch code the
+provisioning role's permissions; do not use it for untrusted branches or forks.
+The default GitHub OIDC subject template is sufficient.
 
 Set the repository secret `ACCEPTANCE_AWS_ROLE_ARN` to the existing OIDC role
 ARN. Keep the AMI variables consistent with the foundation IAM policy when

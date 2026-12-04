@@ -164,7 +164,8 @@ resource "aws_iam_role_policy" "github" {
               try(
                 statement.Condition.StringEquals["token.actions.githubusercontent.com:repository_id"] == var.github_repository_id &&
                 statement.Condition.StringEquals["token.actions.githubusercontent.com:repository_owner_id"] == var.github_owner_id &&
-                statement.Condition.StringEquals["token.actions.githubusercontent.com:ref"] == "refs/heads/main" &&
+                (try(statement.Condition.StringEquals["token.actions.githubusercontent.com:ref"] == "refs/heads/main", false) ||
+                try(statement.Condition.StringLike["token.actions.githubusercontent.com:ref"] == "refs/heads/*", false)) &&
                 statement.Condition.StringEquals["token.actions.githubusercontent.com:workflow"] == "Build and deploy" &&
                 statement.Condition.StringEquals["token.actions.githubusercontent.com:environment"] == "acceptance-provision" &&
                 toset(statement.Condition.StringLike["token.actions.githubusercontent.com:sub"]) == toset([
@@ -176,7 +177,7 @@ resource "aws_iam_role_policy" "github" {
           ), false
         )
       ])
-      error_message = "The existing role must use the documented main-only or provisioning-environment GitHub trust."
+      error_message = "The existing role must use the documented GitHub provisioning-environment trust."
     }
   }
 }

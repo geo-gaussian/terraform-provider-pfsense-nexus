@@ -53,9 +53,9 @@ data "aws_iam_policy_document" "github_provisioning_trust" {
       values   = [var.github_owner_id]
     }
     condition {
-      test     = "StringEquals"
+      test     = "StringLike"
       variable = "token.actions.githubusercontent.com:ref"
-      values   = ["refs/heads/main"]
+      values   = ["refs/heads/*"]
     }
     condition {
       test     = "StringEquals"
