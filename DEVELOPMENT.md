@@ -359,7 +359,9 @@ A temporary GitHub Actions trial of the simplified manual workflow passed the
 remaining live tests and produced a separate coverage artefact. For JSON-based
 data sources, the test checks for valid, non-null JSON, not the contents of
 every response or behaviour across appliance configurations. The automatic
-`main` run and Pages publication remain unverified.
+`main` run passed acceptance and cleanup, but Pages deployment failed while
+looking up the uploaded artefact. The separate deployment job has not yet
+been verified.
 
 The appliance and relay have public addresses for outbound access, but their
 security groups expose no public inbound ports. The
@@ -461,5 +463,5 @@ upgrading. A push to `main` then starts the workflow; missing configuration
 causes a visible failure. Verify a successful live run, both normal and
 scheduled cleanup, and alarms before relying on automation. A local trial
 verified immediate appliance termination, scheduled relay termination, root
-volume deletion and SNS test-message delivery. The main-branch workflow itself
-has not yet undergone that end-to-end verification.
+volume deletion and SNS test-message delivery. The main-branch workflow's
+acceptance and immediate cleanup succeeded, but badge deployment failed.

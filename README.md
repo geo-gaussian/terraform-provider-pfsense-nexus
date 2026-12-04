@@ -346,8 +346,9 @@ token in issues, logs, or configuration files.
 
 To publish the badges, enable GitHub Pages in repository settings and select
 **GitHub Actions** as the source. After lint and tests pass on a push to `main`,
-the workflow waits for acceptance and deploys badge data to Pages. If
-acceptance fails, its badge shows unavailable rather than a partial result.
+the workflow waits for acceptance, uploads badge data, and deploys it to Pages
+in a separate serialised job if the commit is still current. If acceptance
+fails, its badge shows unavailable rather than a partial result.
 Manual branch runs upload a coverage artefact but do not publish badges. Until
 the first successful deployment, badges may show an error. Shields and Pages
 caches can delay updates. The badge colours are green at 95% or above,

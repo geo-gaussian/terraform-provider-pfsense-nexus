@@ -187,19 +187,21 @@ flowchart LR
   Build --> Test[Tests and coverage]
   Lint --> Acceptance[Acceptance job]
   Test --> Acceptance
-  Lint --> Pages[Pages deployment job]
-  Test --> Pages
-  Acceptance --> Pages
+  Lint --> Coverage[Prepare badge artefact]
+  Test --> Coverage
+  Acceptance --> Coverage
+  Coverage --> Pages[Pages deployment job]
   Pages --> Current{Main commit still current?}
   Current -->|Yes| Deploy[Deploy coverage badges]
   Current -->|No| Skip[Skip deployment]
 ```
 
 The acceptance job runs for `main` pushes or opted-in manual runs, after both
-lint and tests succeed. The Pages job runs only for pushes to `main` after
-both succeed and acceptance finishes. If acceptance fails, its badge is
-unavailable; unit and API badges can still be published. Pull requests, tag
-pushes and reusable release validation run neither job.
+lint and tests succeed. Badge preparation runs only for pushes to `main` after
+both succeed and acceptance finishes; a separate serialised job deploys the
+artefact after checking that the commit is still current. If acceptance fails,
+its badge is unavailable; unit and API badges can still be published. Pull
+requests, tag pushes and reusable release validation run neither badge job.
 
 ## 📦 Release flow
 
