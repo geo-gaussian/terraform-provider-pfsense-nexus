@@ -51,7 +51,6 @@ data "pfsense_firewall_rules" "test" {
 data "pfsense_firewall_schedules" "test" {}
 data "pfsense_firewall_traffic_shaper" "test" {}
 data "pfsense_firewall_virtual_ips" "test" {}
-data "pfsense_firmware_info" "test" {}
 data "pfsense_gateway_groups" "test" {}
 data "pfsense_gateway_priorities" "test" {}
 data "pfsense_gateways" "test" {}

@@ -270,17 +270,20 @@ TF_ACC=1 PFSENSE_ACC_DISPOSABLE=1 go test -count=1 -run '^TestAccWireGuardLifecy
 
 The following additional tests exercise the read-only data sources and the
 WireGuard ephemeral key-pair resource. They are included in the automated
-workflow:
+workflow. The `pfsense_firmware_info` data source is explicitly excluded from
+live acceptance because the AWS appliance reports that firmware information is
+unavailable for its hardware model. Its successful live behaviour is not
+verified; the other data sources remain in the acceptance fixture.
 
 ```sh
 TF_ACC=1 PFSENSE_ACC_DISPOSABLE=1 go test -count=1 -run '^TestAcc(DataSources|EphemeralKeyPair)$' -v .
 ```
 
 The ephemeral key-pair test passed on a disposable pfSense Plus 26.07.2 AWS
-instance. On the same trial, five read-only data sources returned HTTP 400 or
-an invalid JSON response: firmware information, HAProxy resolver statistics,
-interface statistics, the IPsec widget and UPnP configuration. Their live
-behaviour remains under investigation.
+instance. On the same trial, four other read-only data sources returned HTTP
+400: HAProxy was not running; interface statistics and UPnP configuration
+reported missing interfaces; and the IPsec widget reported an API-side JSON
+decoding error. These failures remain unresolved.
 
 The WireGuard test refuses an appliance with existing tunnels or peers, changes
 the global settings, and creates a tunnel and peer with generated test keys. It
@@ -288,15 +291,42 @@ also reads the tunnel's rendered configuration, which may contain a private key
 in Terraform state. It does not test a VPN handshake. Terraform cannot reset
 the global settings on destroy, and failed or interrupted operations can leave
 untracked resources; always dispose of the appliance, including after a
-successful test. The lifecycle was tested on a disposable pfSense Plus 26.07.2
-AWS instance before the tunnel configuration data-source check was added. That
-check failed on a later live trial and remains under investigation.
+successful test. The lifecycle and tunnel configuration data-source check
+passed on a disposable pfSense Plus 26.07.2 AWS instance. The check compares
+the public key derived from the rendered private key rather than requiring
+identical private-key bytes.
 
 The alias test uses a random alias name, refuses to modify an existing alias, and
 attempts cleanup even after a failure, including when Terraform state is lost.
 An interrupted process, an unavailable API, or a failed import or reload can
 still leave changes behind. Inspect the reported alias and appliance
 configuration if cleanup fails; dispose of the appliance afterwards.
+
+The mDNS test requires a disposable appliance with mDNS disabled. It enables
+the service, changes its reflection setting, imports the singleton and checks
+that destroy disables it. This lifecycle passed on a disposable pfSense Plus
+26.07.2 AWS instance:
+
+```sh
+TF_ACC=1 PFSENSE_ACC_DISPOSABLE=1 go test -count=1 -run '^TestAccMDNSLifecycle$' -v .
+```
+
+The firewall schedule test creates, updates, imports and destroys a randomly
+named schedule. It requires an isolated disposable appliance. It passed with a
+mock server and on a disposable pfSense Plus 26.07.2 AWS instance:
+
+```sh
+TF_ACC=1 PFSENSE_ACC_DISPOSABLE=1 go test -count=1 -run '^TestAccFirewallScheduleLifecycle$' -v .
+```
+
+The discovery test queries all registered list resource types and checks the
+mDNS and WireGuard settings identities. On the live appliance, discovery failed
+because the HAProxy response omitted its resolver list and firewall rules
+contained duplicate identifiers. These failures remain unresolved:
+
+```sh
+TF_ACC=1 PFSENSE_ACC_DISPOSABLE=1 go test -count=1 -run '^TestAccListResources$' -v ./internal/provider
+```
 
 ### ☁️ Automated AWS acceptance
 

@@ -1,11 +1,13 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"crypto/ecdh"
 	"crypto/rand"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"strings"
 	"testing"
 	"time"
@@ -45,17 +47,21 @@ func runWireGuardAcceptance(t *testing.T, config acceptanceConfig) {
 		if _, err := h.run("destroy", "-auto-approve", "-input=false", "-no-color"); err != nil {
 			t.Errorf("WireGuard cleanup failed; dispose of the appliance: %v", err)
 		}
+		remaining := h.wireGuardConfiguration(t)
+		if len(*remaining.Tunnels.Item) != 0 || len(*remaining.Peers.Item) != 0 {
+			t.Error("WireGuard cleanup did not remove the tunnel and peer; dispose of the appliance")
+		}
 	})
 	h.requireRun(t, "apply", "-auto-approve", "-input=false", "-no-color")
-	h.requireWireGuardState(t, peerKey)
+	h.requireWireGuardState(t, peerKey, tunnel.PublicKey().Bytes())
 	h.requireRun(t, "plan", "-detailed-exitcode", "-input=false", "-no-color")
 	h.description = "acceptance updated"
 	h.requireRun(t, "apply", "-auto-approve", "-input=false", "-no-color")
-	h.requireWireGuardState(t, peerKey)
+	h.requireWireGuardState(t, peerKey, tunnel.PublicKey().Bytes())
 	h.requireRun(t, "state", "rm", "pfsense_wireguard_tunnel.test", "pfsense_wireguard_peer.test")
 	h.requireRun(t, "import", "-input=false", "-no-color", "pfsense_wireguard_tunnel.test", "tun_wg0")
 	h.requireRun(t, "import", "-input=false", "-no-color", "pfsense_wireguard_peer.test", peerKey)
-	h.requireWireGuardState(t, peerKey)
+	h.requireWireGuardState(t, peerKey, tunnel.PublicKey().Bytes())
 	h.requireRun(t, "plan", "-detailed-exitcode", "-input=false", "-no-color")
 	h.requireRun(t, "destroy", "-auto-approve", "-input=false", "-no-color")
 	remaining := h.wireGuardConfiguration(t)
@@ -79,7 +85,7 @@ func (h *acceptanceHarness) wireGuardConfiguration(t *testing.T) *api.WireGuardS
 	return result.JSON200
 }
 
-func (h *acceptanceHarness) requireWireGuardState(t *testing.T, peerKey string) {
+func (h *acceptanceHarness) requireWireGuardState(t *testing.T, peerKey string, tunnelPublicKey []byte) {
 	t.Helper()
 	var state struct {
 		Values struct {
@@ -113,8 +119,13 @@ func (h *acceptanceHarness) requireWireGuardState(t *testing.T, peerKey string) 
 			var config struct {
 				Conf string `json:"conf"`
 			}
-			found[resource.Address] = json.Unmarshal([]byte(resource.Values.JSON), &config) == nil &&
-				strings.Contains(config.Conf, h.secrets[0])
+			if err := json.Unmarshal([]byte(resource.Values.JSON), &config); err != nil {
+				t.Fatal("invalid WireGuard tunnel configuration JSON")
+			}
+			if err := checkRenderedTunnelKey(config.Conf, tunnelPublicKey); err != nil {
+				t.Fatalf("unexpected WireGuard tunnel configuration: %v", err)
+			}
+			found[resource.Address] = true
 		}
 	}
 	for _, name := range []string{
@@ -125,4 +136,37 @@ func (h *acceptanceHarness) requireWireGuardState(t *testing.T, peerKey string) 
 			t.Fatalf("missing or unexpected WireGuard state for %s", name)
 		}
 	}
+}
+
+func checkRenderedTunnelKey(config string, expectedPublicKey []byte) error {
+	inInterface := false
+	seen := false
+	var encoded string
+	for _, line := range strings.Split(config, "\n") {
+		line = strings.TrimSpace(line)
+		if strings.HasPrefix(line, "[") && strings.HasSuffix(line, "]") {
+			inInterface = line == "[Interface]"
+			continue
+		}
+		key, value, ok := strings.Cut(line, "=")
+		if inInterface && ok && strings.TrimSpace(key) == "PrivateKey" {
+			if seen {
+				return errors.New("duplicate interface private key")
+			}
+			seen = true
+			encoded = strings.TrimSpace(value)
+		}
+	}
+	decoded, err := base64.StdEncoding.DecodeString(encoded)
+	if err != nil {
+		return errors.New("invalid interface private key encoding")
+	}
+	privateKey, err := ecdh.X25519().NewPrivateKey(decoded)
+	if err != nil {
+		return errors.New("missing or invalid interface private key")
+	}
+	if !bytes.Equal(privateKey.PublicKey().Bytes(), expectedPublicKey) {
+		return errors.New("interface private key does not match the tunnel public key")
+	}
+	return nil
 }

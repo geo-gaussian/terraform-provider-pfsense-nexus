@@ -3,6 +3,11 @@
 Reads the installed firmware version and available upgrade information. It
 does not install or upgrade firmware.
 
+On the tested pfSense Plus AWS appliance, the API reports that firmware
+information is unavailable for its hardware model. This data source is
+excluded from the AWS live acceptance suite; successful live behaviour remains
+unverified.
+
 ## 🧪 Example Usage
 
 ```terraform

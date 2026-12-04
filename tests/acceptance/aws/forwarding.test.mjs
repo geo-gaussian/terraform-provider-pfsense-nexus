@@ -25,6 +25,7 @@ function readPids(path) {
 function runForwarding(goFixture, verify) {
   const dir = mkdtempSync(join(tmpdir(), 'acceptance-forwarding-'));
   const pids = join(dir, 'pids');
+  const calls = join(dir, 'test-calls');
   try {
     const bin = join(dir, 'bin');
     mkdirSync(bin);
@@ -39,12 +40,12 @@ function runForwarding(goFixture, verify) {
       encoding: 'utf8',
       timeout: 10000,
       env: {
-        ...process.env, PATH: `${bin}:${process.env.PATH}`, MOCK_PLUGIN_PIDS: pids,
+        ...process.env, PATH: `${bin}:${process.env.PATH}`, MOCK_PLUGIN_PIDS: pids, MOCK_TEST_CALLS: calls,
         RUNNER_TEMP: dir, PFSENSE_RELAY_ID: 'relay', PFSENSE_FIREWALL_IP: 'firewall',
       },
     });
     const children = readPids(pids);
-    verify(result, children);
+    verify(result, children, calls);
     for (const pid of children) {
       assert.throws(() => process.kill(pid, 0), { code: 'ESRCH' });
     }
@@ -69,5 +70,13 @@ test('stops the Session Manager plugin after bootstrap fails', () => {
   runForwarding('go-fail.sh', (result, children) => {
     assert.equal(result.status, 42, result.stderr);
     assert.equal(children.length, 1);
+  });
+});
+
+test('runs discovery after a lifecycle failure and reports failure', () => {
+  runForwarding('go-root-fail.sh', (result, children, calls) => {
+    assert.equal(result.status, 1, result.stderr);
+    assert.equal(children.length, 2);
+    assert.deepEqual(readFileSync(calls, 'utf8').trim().split('\n'), ['.', './internal/provider']);
   });
 });

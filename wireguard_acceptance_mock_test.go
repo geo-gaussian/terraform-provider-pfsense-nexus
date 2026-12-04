@@ -1,6 +1,9 @@
 package main
 
 import (
+	"crypto/ecdh"
+	"crypto/rand"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -33,8 +36,17 @@ func TestTerraformWireGuardAcceptanceMock(t *testing.T) {
 		path := strings.TrimPrefix(req.URL.Path, "/api/device/pfsense/localhost/api")
 		switch {
 		case path == "/vpn/wg/tunnel/tun_wg0/conf" && req.Method == http.MethodGet && tunnel != nil:
-			conf := "[Interface]\nPrivateKey = " + tunnel.Privatekey + "\n"
-			writeWireGuardMock(t, w, api.WGTunnelConf{Conf: &conf})
+			key, err := base64.StdEncoding.DecodeString(tunnel.Privatekey)
+			if err != nil || len(key) != 32 {
+				t.Error("invalid mock tunnel key")
+				w.WriteHeader(http.StatusBadRequest)
+				return
+			}
+			key[0] &= 248
+			key[31] &= 127
+			key[31] |= 64
+			conf := "[Interface]\nPrivateKey = " + base64.StdEncoding.EncodeToString(key) + "\n"
+			writeAcceptanceMock(t, w, api.WGTunnelConf{Conf: &conf})
 		case path == "/vpn/wg" && req.Method == http.MethodGet:
 			tunnels := []api.WGTunnel{}
 			peers := []api.WGPeer{}
@@ -45,7 +57,7 @@ func TestTerraformWireGuardAcceptanceMock(t *testing.T) {
 				peers = append(peers, *peer)
 			}
 			configs := []api.WGConfig{config}
-			writeWireGuardMock(t, w, api.WireGuardSettings{
+			writeAcceptanceMock(t, w, api.WireGuardSettings{
 				Config: &configs, Tunnels: &api.WGTunnels{Item: &tunnels}, Peers: &api.WGPeers{Item: &peers},
 			})
 		case path == "/vpn/wg/settings" && req.Method == http.MethodPost:
@@ -58,7 +70,7 @@ func TestTerraformWireGuardAcceptanceMock(t *testing.T) {
 			}
 		case strings.HasPrefix(path, "/vpn/wg/tunnel/") && req.Method == http.MethodDelete:
 			tunnel = nil
-			writeWireGuardMock(t, w, api.PfsenseResult{Msg: "ok"})
+			writeAcceptanceMock(t, w, api.PfsenseResult{Msg: "ok"})
 		case (path == "/vpn/wg/peer" && req.Method == http.MethodPut) ||
 			(strings.HasPrefix(path, "/vpn/wg/peer/") && req.Method == http.MethodPost):
 			var value api.WGPeer
@@ -67,7 +79,7 @@ func TestTerraformWireGuardAcceptanceMock(t *testing.T) {
 			}
 		case strings.HasPrefix(path, "/vpn/wg/peer/") && req.Method == http.MethodDelete:
 			peer = nil
-			writeWireGuardMock(t, w, api.PfsenseResult{Msg: "ok"})
+			writeAcceptanceMock(t, w, api.PfsenseResult{Msg: "ok"})
 		default:
 			t.Errorf("unexpected request %s %s", req.Method, req.URL.Path)
 			w.WriteHeader(http.StatusNotFound)
@@ -84,6 +96,36 @@ func TestTerraformWireGuardAcceptanceMock(t *testing.T) {
 	}
 }
 
+func TestRenderedTunnelKeyValidation(t *testing.T) {
+	key, err := ecdh.X25519().GenerateKey(rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	other, err := ecdh.X25519().GenerateKey(rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	valid := base64.StdEncoding.EncodeToString(key.Bytes())
+	for _, tt := range []struct {
+		name, config string
+		valid        bool
+	}{
+		{"matching", "[Interface]\nPrivateKey = " + valid, true},
+		{"missing", "[Interface]\n", false},
+		{"invalid encoding", "[Interface]\nPrivateKey = ?", false},
+		{"wrong key", "[Interface]\nPrivateKey = " + base64.StdEncoding.EncodeToString(other.Bytes()), false},
+		{"wrong section", "[Peer]\nPrivateKey = " + valid, false},
+		{"duplicate", "[Interface]\nPrivateKey = \nPrivateKey = " + valid, false},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			err := checkRenderedTunnelKey(tt.config, key.PublicKey().Bytes())
+			if (err == nil) != tt.valid {
+				t.Fatalf("unexpected key validation result: %v", err)
+			}
+		})
+	}
+}
+
 func readWireGuardMock(t *testing.T, w http.ResponseWriter, req *http.Request, target any) bool {
 	t.Helper()
 	if err := json.NewDecoder(req.Body).Decode(target); err != nil {
@@ -91,11 +133,11 @@ func readWireGuardMock(t *testing.T, w http.ResponseWriter, req *http.Request, t
 		w.WriteHeader(http.StatusBadRequest)
 		return false
 	}
-	writeWireGuardMock(t, w, api.PfsenseResult{Msg: "ok"})
+	writeAcceptanceMock(t, w, api.PfsenseResult{Msg: "ok"})
 	return true
 }
 
-func writeWireGuardMock(t *testing.T, w http.ResponseWriter, value any) {
+func writeAcceptanceMock(t *testing.T, w http.ResponseWriter, value any) {
 	t.Helper()
 	if err := json.NewEncoder(w).Encode(value); err != nil {
 		t.Error(err)

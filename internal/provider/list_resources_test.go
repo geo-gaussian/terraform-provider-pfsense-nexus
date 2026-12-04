@@ -20,6 +20,9 @@ func prepareTerraformQueryFixture(t *testing.T) (string, string) {
 	t.Helper()
 	terraform, err := exec.LookPath("terraform")
 	if err != nil {
+		if os.Getenv("TF_ACC") == "1" {
+			t.Fatal("Terraform CLI is required for acceptance tests")
+		}
 		t.Skip("Terraform CLI is not installed")
 	}
 	versionOutput, err := exec.Command(terraform, "version", "-json").Output()
@@ -37,6 +40,9 @@ func prepareTerraformQueryFixture(t *testing.T) (string, string) {
 		t.Fatalf("parse Terraform version %q: %v", version.TerraformVersion, err)
 	}
 	if major < 1 || (major == 1 && minor < 14) {
+		if os.Getenv("TF_ACC") == "1" {
+			t.Fatal("Terraform query requires Terraform 1.14 or newer")
+		}
 		t.Skip("Terraform query requires Terraform 1.14 or newer")
 	}
 

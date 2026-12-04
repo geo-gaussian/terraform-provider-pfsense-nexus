@@ -44,6 +44,9 @@ func runDataSourcesAcceptance(t *testing.T, config acceptanceConfig) {
 	}
 	// The rendered tunnel configuration requires an existing WireGuard tunnel.
 	delete(expected, "pfsense_wireguard_tunnel_conf")
+	// The firmware endpoint is unavailable on the disposable AWS appliance.
+	delete(expected, "pfsense_firmware_info")
+	t.Log("pfsense_firmware_info is excluded: firmware information is unavailable on the AWS appliance")
 	for _, item := range state.Values.Root.Resources {
 		if _, ok := expected[item.Type]; !ok {
 			t.Errorf("unexpected data source in state: %s", item.Type)
@@ -96,6 +99,11 @@ func TestTerraformDataSourcesAcceptanceMock(t *testing.T) {
 		}
 		if !strings.HasPrefix(r.URL.Path, "/api/device/pfsense/localhost/api/") {
 			http.Error(w, fmt.Sprintf("unexpected path %s", r.URL.Path), http.StatusNotFound)
+			return
+		}
+		if r.URL.Path == "/api/device/pfsense/localhost/api/system/firmware" {
+			t.Error("firmware information must not be queried by the AWS acceptance fixture")
+			http.Error(w, "firmware unavailable", http.StatusBadRequest)
 			return
 		}
 		if r.URL.Path == "/api/device/pfsense/localhost/api/aliases" {
