@@ -7,6 +7,13 @@ on:
   pull_request:
     branches: [main]
     types: [opened, synchronize]
+  workflow_dispatch:
+    inputs:
+      run-acceptance:
+        description: Run live acceptance tests for the selected branch
+        required: true
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       ref:
@@ -103,7 +110,7 @@ jobs:
       - name: Set up Terraform
         uses: hashicorp/setup-terraform@v4
         with:
-          terraform_version: 1.11.4
+          terraform_version: 1.17.2
           terraform_wrapper: false
 
       - name: Install Node dependencies without running install scripts
@@ -113,7 +120,7 @@ jobs:
         run: go mod download
 
       - name: Run tooling tests
-        run: node --test scripts/*.test.ts
+        run: node --test scripts/*.test.ts tests/acceptance/aws/*.test.mjs tests/acceptance/aws/janitor/*.test.mjs
 
       - name: Run race tests and produce coverage reports
         run: pnpm run coverage
@@ -135,15 +142,99 @@ jobs:
           path: coverage-report/
           if-no-files-found: error
 
-      - name: Upload badge data for Pages
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: actions/upload-pages-artifact@v5
+  acceptance:
+    if: (github.ref == 'refs/heads/main' && github.event_name == 'push') || inputs.run-acceptance
+    needs: [test, lint]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment: acceptance-provision
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_REGION: ${{ vars.ACCEPTANCE_AWS_REGION }}
+      AWS_DEFAULT_REGION: ${{ vars.ACCEPTANCE_AWS_REGION }}
+      ACCEPTANCE_VPC_ID: ${{ vars.ACCEPTANCE_VPC_ID }}
+      TF_VAR_region: ${{ vars.ACCEPTANCE_AWS_REGION }}
+      TF_VAR_account_id: ${{ vars.ACCEPTANCE_AWS_ACCOUNT_ID }}
+      TF_VAR_subnet_id: ${{ vars.ACCEPTANCE_SUBNET_ID }}
+      TF_VAR_vpc_id: ${{ vars.ACCEPTANCE_VPC_ID }}
+      TF_VAR_firewall_security_group_id: ${{ vars.ACCEPTANCE_FIREWALL_SECURITY_GROUP_ID }}
+      TF_VAR_relay_security_group_id: ${{ vars.ACCEPTANCE_RELAY_SECURITY_GROUP_ID }}
+      TF_VAR_relay_instance_profile: ${{ vars.ACCEPTANCE_RELAY_INSTANCE_PROFILE }}
+      TF_VAR_pfsense_ami: ${{ vars.ACCEPTANCE_PFSENSE_AMI }}
+      TF_VAR_relay_ami: ${{ vars.ACCEPTANCE_RELAY_AMI }}
+      TF_VAR_run_id: ${{ github.run_id }}-${{ github.run_attempt }}
+      TF_IN_AUTOMATION: "1"
+    steps:
+      - name: Check out selected commit
+        uses: actions/checkout@v7
         with:
-          path: coverage-report/badges
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.17.2
+          terraform_wrapper: false
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ secrets.ACCEPTANCE_AWS_ROLE_ARN }}
+          aws-region: ${{ vars.ACCEPTANCE_AWS_REGION }}
+          allowed-account-ids: ${{ vars.ACCEPTANCE_AWS_ACCOUNT_ID }}
+          role-session-name: acceptance-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Install Session Manager plugin
+        run: scripts/acceptance-ssm-install.sh
+
+      - name: Generate disposable credentials and expiry
+        run: scripts/acceptance-provision.sh
+
+      - name: Provision disposable instances
+        run: scripts/acceptance-instances.sh
+
+      - name: Bootstrap and run live acceptance tests
+        run: scripts/acceptance-live.sh
+
+      - name: Generate acceptance coverage
+        run: scripts/acceptance-coverage.sh
+
+      - name: Upload acceptance coverage
+        uses: actions/upload-artifact@v7
+        with:
+          name: acceptance-coverage
+          path: |
+            coverage-report/acceptance.out
+            coverage-report/badges/acceptance.json
+          if-no-files-found: error
+
+      - name: Refresh AWS credentials for teardown
+        if: always()
+        uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ secrets.ACCEPTANCE_AWS_ROLE_ARN }}
+          aws-region: ${{ vars.ACCEPTANCE_AWS_REGION }}
+          allowed-account-ids: ${{ vars.ACCEPTANCE_AWS_ACCOUNT_ID }}
+          role-session-name: cleanup-${{ github.run_id }}-${{ github.run_attempt }}
+          unset-current-credentials: true
+
+      - name: Destroy this run's instances
+        if: always()
+        run: scripts/acceptance-cleanup.sh
 
   coverage:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [lint, test]
+    if: >-
+      always() && github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      needs.lint.result == 'success' && needs.test.result == 'success'
+    needs: [lint, test, acceptance]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -165,7 +256,31 @@ jobs:
         id: current
         env:
           GH_TOKEN: ${{ github.token }}
-        run: sh scripts/check-current-commit.sh
+        run: scripts/check-current-commit.sh
+
+      - name: Download unit and API coverage
+        if: steps.current.outputs.deploy == 'true'
+        uses: actions/download-artifact@v8
+        with:
+          name: coverage-reports
+          path: coverage-report
+
+      - name: Download acceptance coverage
+        if: steps.current.outputs.deploy == 'true' && needs.acceptance.result == 'success'
+        uses: actions/download-artifact@v8
+        with:
+          name: acceptance-coverage
+          path: acceptance-coverage
+
+      - name: Include acceptance badge
+        if: steps.current.outputs.deploy == 'true' && needs.acceptance.result == 'success'
+        run: cp acceptance-coverage/badges/acceptance.json coverage-report/badges/acceptance.json
+
+      - name: Upload badge data for Pages
+        if: steps.current.outputs.deploy == 'true'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: coverage-report/badges
 
       - name: Deploy coverage badges
         id: deployment

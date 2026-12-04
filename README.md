@@ -1,7 +1,7 @@
 # 🌐 Terraform Provider for pfSense Nexus
 
 [![Unit coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fgeo-gaussian.github.io%2Fterraform-provider-pfsense-nexus%2Funit.json)](https://app.codecov.io/gh/geo-gaussian/terraform-provider-pfsense-nexus)
-[![Live acceptance coverage unavailable](https://img.shields.io/badge/acceptance-unavailable-lightgrey)](#-coverage)
+[![Live acceptance coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fgeo-gaussian.github.io%2Fterraform-provider-pfsense-nexus%2Facceptance.json)](#-coverage)
 [![Nexus API coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fgeo-gaussian.github.io%2Fterraform-provider-pfsense-nexus%2Fapi.json)](#-coverage)
 
 This experimental provider manages firewall aliases, NAT and filter rules,
@@ -13,12 +13,14 @@ controller. WireGuard key generation is available as an ephemeral resource.
 It uses Netgate's OpenAPI specification and HashiCorp's Terraform Plugin
 Framework.
 
-**Status:** Login and alias listing have been tested on one real appliance.
-Firewall, WireGuard and DNS service mutations, and read-only data sources other
-than alias listing, have only been tested against mock servers. WireGuard key
-generation and resource discovery are also mock-tested only. Do not use these
-resources on a production firewall. Verify API behaviour, compatibility, and
-recovery in an isolated environment first.
+**Status:** Disposable pfSense Plus 26.07.2 AWS trials passed for alias,
+schedule, disabled limiter, mDNS and WireGuard lifecycles, and WireGuard
+ephemeral key generation. A VPN handshake, active limiter traffic and filter
+reload completion were not tested. A later trial passed the selected live
+data-source and discovery tests, with known failing cases excluded; other
+managed resources remain mock-tested only. Do not use these resources on a
+production firewall. Verify API behaviour, compatibility and recovery in an
+isolated environment first.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the component and request lifecycle
 overview.
@@ -256,8 +258,8 @@ This is not a full pfSense backup. Terraform emits sensitive attributes as
 other fields. Generated configuration may need manual corrections. The output
 can still contain identifying or sensitive configuration, so protect it and
 do not commit secrets. Generated import identities include the controller
-endpoint and are specific to that endpoint. Discovery and code generation
-have only been tested against mock servers.
+endpoint and are specific to that endpoint. Live discovery reported unresolved
+API failures; see [DEVELOPMENT.md](DEVELOPMENT.md) for details.
 
 ## 📄 API specification and generation
 
@@ -296,9 +298,13 @@ scripts under `.specify/scripts/` are exempt from the no-inline-program rule.
 The tests check formatting and use mock HTTP servers; when the Terraform CLI is
 available they also exercise create, update, import, refresh, and destroy
 through the actual provider protocol. They do not replace live acceptance tests.
+The live acceptance job runs after successful lint and tests on `main` pushes
+or on demand for a selected repository branch. Known failing cases are
+temporarily excluded, and acceptance is not a required pull request check. See
+[DEVELOPMENT.md](DEVELOPMENT.md) for setup and safety requirements.
 The installed Git hook checks staged lines and sizes, then runs lint and tests
 on the working tree. CI builds first, then runs lint and tests in parallel and
-produces coverage reports; the default-branch ruleset requires the lint job.
+produces coverage reports; the default-branch ruleset requires both jobs.
 
 ## 📊 Coverage
 
@@ -314,18 +320,18 @@ under `coverage-report/`:
   The percentage is implemented operations divided by all documented
   operations, not the percentage of API fields or behaviours implemented.
 - `badges/`: Shields endpoint JSON for unit and API coverage, plus an
-  unavailable acceptance badge.
+  unavailable acceptance badge until a successful live run supplies one.
 
 Unit coverage includes in-process mock tests. The Terraform protocol tests use
 mock HTTP servers and spawn a separate, uninstrumented provider process; they
 are neither live acceptance tests nor a measurement of that process's
 coverage. Manually observed API operations are identified separately in the
-API report and do not imply live acceptance coverage. Live acceptance coverage
-remains unavailable until real appliance tests and child-process coverage
-collection are implemented. A future live job must build an instrumented
-provider with `go build -cover`, collect its data using `GOCOVERDIR`, convert
-it with `go tool covdata textfmt`, and upload that separate profile with an
-`acceptance` Codecov flag. It must not reuse the unit profile.
+API report and do not imply live acceptance coverage. The live job instruments
+provider subprocesses, collects their counters with `GOCOVERDIR`, and publishes
+a separate filtered statement profile. The acceptance badge measures covered
+statements in the provider binary's non-generated project code, not API
+operations or the percentage of features tested. Excluded tests contribute no
+live coverage. The profile does not reuse unit coverage.
 Unit tests simulate some dependency failures that current implementations
 cannot produce. Full statement coverage does not guarantee every branch is
 tested or replace live acceptance testing.
@@ -338,11 +344,12 @@ repository secrets, so uploads can be unavailable. Upload errors do not block
 CI; inspect the upload step and Codecov to confirm delivery. Do not share the
 token in issues, logs, or configuration files.
 
-To publish the unit and API badges, enable GitHub Pages in repository settings
-and select **GitHub Actions** as the source. After lint and tests pass on a
-push to `main`, the workflow deploys badge data to Pages. Until the first
-successful deployment, those badges may show an error. Badges reflect the
-latest successful main-branch deployment, not pull requests. Shields and Pages
+To publish the badges, enable GitHub Pages in repository settings and select
+**GitHub Actions** as the source. After lint and tests pass on a push to `main`,
+the workflow waits for acceptance and deploys badge data to Pages. If
+acceptance fails, its badge shows unavailable rather than a partial result.
+Manual branch runs upload a coverage artefact but do not publish badges. Until
+the first successful deployment, badges may show an error. Shields and Pages
 caches can delay updates. The badge colours are green at 95% or above,
 yellow-green at 80%, yellow at 70%, orange at 50%, and red below 50%;
 unavailable is grey.
@@ -357,11 +364,9 @@ checks that the provider call exists; maintainers must verify that the
 referenced tests actually exercise each operation. Generated client methods
 alone do not count as support.
 
-Future acceptance tests can run as a separate workflow job against an isolated,
-disposable pfSense instance with test-only credentials. If they become a release
-requirement, add them to the reusable validation workflow and ensure they run
-for manual releases. Do not expose test credentials or an appliance to untrusted
-pull request code.
+The acceptance job uses a disposable pfSense appliance and test-only
+credentials. It does not run as part of reusable release validation. Do not
+expose test credentials or an appliance to untrusted pull request code.
 
 The repository prefers tabs displayed at two columns for project-owned code
 and JSON. YAML, Terraform, and Markdown use two-space indentation; Go follows

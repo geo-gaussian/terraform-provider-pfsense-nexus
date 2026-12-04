@@ -1,7 +1,8 @@
 # 🧭 pfsense_dns_resolver (Data Source)
 
 Reads the DNS Resolver configuration, including host and domain overrides and
-access controls. Live appliance compatibility remains unverified.
+access controls. A basic read passed on a disposable pfSense Plus 26.07.2 AWS
+appliance; broader behaviour and other versions remain unverified.
 
 ## 🧪 Example Usage
 

@@ -1,6 +1,9 @@
 # 🧭 pfsense_haproxy_resolvers (Data Source)
 
-Reads HAProxy DNS resolvers. Live appliance compatibility remains unverified.
+Reads HAProxy DNS resolvers. A basic read passed on a disposable pfSense Plus
+26.07.2 AWS appliance; broader behaviour and other versions remain unverified.
+The response omitted the resolver list, so HAProxy resolver discovery remains
+excluded from live acceptance.
 
 ## 🧪 Example Usage
 

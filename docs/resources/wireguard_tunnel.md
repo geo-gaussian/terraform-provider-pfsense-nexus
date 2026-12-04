@@ -2,8 +2,9 @@
 
 Manages a WireGuard tunnel.
 
-!> WireGuard operations have only been tested against mock servers. Appliance
-behaviour and compatibility remain unverified.
+!> Tunnel creation, refresh, update, import and deletion have been tested on
+one disposable pfSense Plus 26.07.2 AWS instance. VPN traffic and compatibility
+with other appliances remain unverified.
 
 ## 🧪 Example Usage
 
@@ -18,7 +19,7 @@ variable "wireguard_public_key" {
 }
 
 resource "pfsense_wireguard_tunnel" "site" {
-  name       = "wg0"
+  name       = "tun_wg0"
   privatekey = var.wireguard_private_key
   publickey  = var.wireguard_public_key
   enabled    = true
@@ -30,6 +31,9 @@ resource "pfsense_wireguard_tunnel" "site" {
 ## ⚙️ Argument Reference
 
 - `name` (Required) Tunnel name. Changing it replaces the resource.
+  On the tested appliance, creating `wg0` produced `tun_wg0` and the provider
+  could not verify the write. Use an available appliance-native name such as
+  `tun_wg0` on a fresh instance; other naming behaviour remains unverified.
 - `privatekey` (Optional, Sensitive) Tunnel private key. It must be provided
   when creating or updating a tunnel. If the API omits it or returns an empty
   value during reads, the provider retains its prior state value. Sensitive
@@ -50,5 +54,5 @@ an empty value, supply the key in configuration before making changes that
 require a tunnel write.
 
 ```shell
-terraform import pfsense_wireguard_tunnel.site wg0
+terraform import pfsense_wireguard_tunnel.site tun_wg0
 ```

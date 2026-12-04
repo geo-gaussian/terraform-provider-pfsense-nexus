@@ -1,6 +1,7 @@
 # 🧭 pfsense_dynamic_dns_check_ip (Data Source)
 
-Reads Dynamic DNS CheckIP services. Live appliance compatibility remains unverified.
+Reads Dynamic DNS CheckIP services. A basic read passed on a disposable pfSense
+Plus 26.07.2 AWS appliance; broader behaviour and other versions remain unverified.
 
 ## 🧪 Example Usage
 

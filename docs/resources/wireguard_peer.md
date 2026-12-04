@@ -2,8 +2,9 @@
 
 Manages a WireGuard peer.
 
-!> WireGuard operations have only been tested against mock servers. Appliance
-behaviour and compatibility remain unverified.
+!> Peer creation, refresh, update, import and deletion have been tested on one
+disposable pfSense Plus 26.07.2 AWS instance, without a VPN handshake.
+Compatibility with other appliances remains unverified.
 
 ## 🧪 Example Usage
 

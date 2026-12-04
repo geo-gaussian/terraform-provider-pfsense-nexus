@@ -1,6 +1,7 @@
 # 🧭 pfsense_dns_lookup (Data Source)
 
-Looks up DNS records for a host. Live appliance compatibility remains unverified.
+Looks up DNS records for a host. A basic read passed on a disposable pfSense
+Plus 26.07.2 AWS appliance; broader behaviour and other versions remain unverified.
 
 ## 🧪 Example Usage
 

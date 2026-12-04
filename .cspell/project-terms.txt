@@ -101,3 +101,9 @@ Uniqid
 iface
 Bogon
 mvdan
+chdir
+color
+esac
+vars
+usernamefld
+passwordfld

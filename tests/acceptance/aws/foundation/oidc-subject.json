@@ -1,0 +1,5 @@
+{
+	"use_default": false,
+	"use_immutable_subject": true,
+	"include_claim_keys": ["repo", "repository_id", "run_id", "run_attempt"]
+}

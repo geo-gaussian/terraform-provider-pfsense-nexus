@@ -1,6 +1,8 @@
 # 🧭 pfsense_mdns_browse (Data Source)
 
-Browses multicast DNS services. Live appliance compatibility remains unverified.
+Browses multicast DNS services. A basic read without a service filter passed on
+a disposable pfSense Plus 26.07.2 AWS appliance; filtered browsing, broader
+behaviour and other versions remain unverified.
 
 ## 🧪 Example Usage
 

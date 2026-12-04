@@ -36,6 +36,7 @@ dictionaries:
   - en_GB
 
 words:
+  - eastus
   - Terraform
   - parametric
   - recompute
@@ -49,6 +50,7 @@ words:
   - linting
   - lint
   - CLI
+  - gsub
 
 ignoreWords:
   - todo

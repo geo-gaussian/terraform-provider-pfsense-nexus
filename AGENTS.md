@@ -6,10 +6,11 @@ This repository implements an experimental Terraform provider in Go, published
 as `geo-gaussian/pfsense-nexus`. It wraps the Nexus API described in
 `docs/nexus.openapi.yaml`. It has experimental firewall and WireGuard resources,
 resource discovery, selected read-only data sources, and a WireGuard ephemeral
-key-pair resource. Login and alias listing have been tested on one appliance;
-resource writes, discovery, key generation, and additional data sources have
-only been tested with mock servers. Compatibility with other appliance versions
-remains unverified.
+key-pair resource. Disposable appliance trials passed for selected resource
+lifecycles, WireGuard key generation, and selected data-source and discovery
+tests; known failing live cases remain excluded. Compatibility with other
+appliance versions remains unverified. See `DEVELOPMENT.md` for the tested
+features and limitations.
 
 ## 📐 Architectural Rules & Constraints
 

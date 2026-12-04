@@ -21,5 +21,5 @@ Manage individual exporters with the
 [pfsense_firewall_pflow_exporter resource](../resources/firewall_pflow_exporter.md).
 Global PFlow options remain read-only because the API does not provide a reset
 operation. This data source does not apply configuration or reload the
-firewall. The response has only been tested against mock servers; appliance
-behaviour and compatibility remain unverified.
+firewall. It is included in the live suite; broader appliance behaviour and
+compatibility remain unverified.

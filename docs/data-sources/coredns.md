@@ -1,6 +1,7 @@
 # 🧭 pfsense_coredns (Data Source)
 
-Reads the CoreDNS configuration. Live appliance compatibility remains unverified.
+Reads the CoreDNS configuration. A basic read passed on a disposable pfSense
+Plus 26.07.2 AWS appliance; broader behaviour and other versions remain unverified.
 
 ## 🧪 Example Usage
 

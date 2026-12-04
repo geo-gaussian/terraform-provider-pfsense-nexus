@@ -1,0 +1,17 @@
+<form method="post">
+  <input type="hidden" name="__csrf_magic" value="token">
+  <input type="checkbox" name="unchecked" value="ignored">
+  <input type="checkbox" name="checked" value="yes" checked>
+  <input type="radio" name="choice" value="no">
+  <input type="radio" name="choice" value="yes" checked>
+  <input type="submit" name="submit" value="ignored">
+  <select name="first">
+    <option value="default">Default</option>
+    <option value="other">Other</option>
+  </select>
+  <select name="selected">
+    <option value="first">First</option>
+    <option value="second" selected>Second</option>
+  </select>
+  <textarea name="description">retained &amp; decoded</textarea>
+</form>

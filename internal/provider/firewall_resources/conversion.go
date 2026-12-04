@@ -82,8 +82,10 @@ func valueToGo(value terraformValue) (any, bool, error) {
 		}
 		if kind.Is(tftypes.Number) {
 			result := new(big.Float)
-			err := value.As(result)
-			return result, true, err
+			if err := value.As(result); err != nil {
+				return nil, false, err
+			}
+			return json.Number(result.Text('f', -1)), true, nil
 		}
 		switch kind.(type) {
 		case tftypes.Object, tftypes.Map:

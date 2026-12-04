@@ -58,7 +58,7 @@ test("Pages guard deploys only the current commit and propagates errors", (t) =>
 		MOCK_GH_ARGUMENTS: argumentsFile,
 	};
 	const check = (extra: Record<string, string> = {}) =>
-		spawnSync("sh", [path.join(root, "scripts/check-current-commit.sh")], {
+		spawnSync(path.join(root, "scripts/check-current-commit.sh"), [], {
 			encoding: "utf8",
 			env: { ...env, ...extra },
 		});
@@ -119,20 +119,16 @@ test("release tag resolution requires an existing tag at the validated commit", 
 	const output = path.join(dir, "output");
 	const check = (tag: string, expected = "") => {
 		fs.writeFileSync(output, "");
-		return spawnSync(
-			"sh",
-			[path.join(root, "scripts/resolve-release-tag.sh")],
-			{
-				cwd: dir,
-				encoding: "utf8",
-				env: {
-					...process.env,
-					GITHUB_OUTPUT: output,
-					RELEASE_TAG: tag,
-					EXPECTED_COMMIT: expected,
-				},
+		return spawnSync(path.join(root, "scripts/resolve-release-tag.sh"), [], {
+			cwd: dir,
+			encoding: "utf8",
+			env: {
+				...process.env,
+				GITHUB_OUTPUT: output,
+				RELEASE_TAG: tag,
+				EXPECTED_COMMIT: expected,
 			},
-		);
+		});
 	};
 	for (const tag of ["v1.2.3", "v1.2.4"]) {
 		assert.equal(check(tag, commit).status, 0);

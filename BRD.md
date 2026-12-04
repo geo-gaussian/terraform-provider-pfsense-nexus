@@ -7,9 +7,9 @@ through Netgate's Nexus REST API. It uses HashiCorp's Terraform Plugin
 Framework and code generated from the included OpenAPI specification. The
 current experimental implementation includes managed firewall and WireGuard
 resources, managed-resource discovery, ephemeral WireGuard key generation,
-and selected read-only data sources. Login and alias listing
-have been tested on one appliance; writes, key generation, and read-only data
-sources other than alias listing have only been tested with mock servers.
+and selected read-only data sources. Disposable appliance trials have passed
+for several resource lifecycles, WireGuard key generation and selected
+data-source and discovery tests; some failing live cases remain excluded.
 Broader resource coverage and compatibility with other appliance versions
 remain goals, not established capabilities. See [README.md](README.md) for
 verified status and safety limits.
@@ -32,29 +32,33 @@ These are future targets, not claims about the current implementation.
 - **Brownfield Import Capability:** Improve discovery and import so supported
   configurations can be reconstructed as HCL. Generated output still requires
   review and protection because it can contain sensitive information.
-- **Automated Verification:** Achieve full offline unit test coverage (`httptest`) and automated acceptance testing (`TF_ACC=1`) against ephemeral pfSense 26.10 QEMU/KVM instances in GitHub Actions.
+- **Automated Verification:** Achieve full offline unit test coverage
+  (`httptest`) and reliable automated acceptance testing (`TF_ACC=1`) against
+  disposable pfSense appliances in GitHub Actions.
 
 ## 📦 4. Functional Scope
 
 ### 📋 4.1 Current implementation
 
 The provider's implemented capabilities are experimental. Managed writes, key
-generation, and read-only data sources other than alias listing have only been
-tested against mock servers; live compatibility beyond login and alias listing
-has not been established.
+generation and data sources have varying levels of live verification. See
+[DEVELOPMENT.md](DEVELOPMENT.md) for the tested lifecycles and unresolved
+live failures.
 
 | Subsystem | Current capability | Limitation |
 | :--- | :--- | :--- |
-| **Firewall** | Managed aliases, filter rules, schedules, NAT rules, ALTQ queues, limiters, PFlow exporters, and virtual IPs; selected read-only data sources. | Writes and filter reloads are mock-tested only; outbound NAT and global PFlow options are read-only. |
+| **Firewall** | Managed aliases, filter rules, schedules, NAT rules, ALTQ queues, limiters, PFlow exporters, and virtual IPs; selected read-only data sources. | Alias, schedule and disabled limiter lifecycles passed on a disposable appliance; reload completion is unverified. Other writes are mock-tested only. Outbound NAT and global PFlow options are read-only. |
 | **Networking** | Read-only interface, gateway, and route data sources. | No managed network resources are implemented. |
-| **VPN** | WireGuard settings, tunnel, and peer resources; ephemeral key generation; WireGuard, IPsec, and OpenVPN reads. | WireGuard writes and key generation are mock-tested only; other VPNs have no managed resources. |
-| **Services and system** | Managed mDNS settings and HAProxy DNS resolvers; selected configuration, status, lease, and monitoring data sources. | Writes and reads are mock-tested only; other DNS services have no managed resources. |
+| **VPN** | WireGuard settings, tunnel, and peer resources; ephemeral key generation; WireGuard, IPsec, and OpenVPN reads. | WireGuard lifecycles and key generation passed on a disposable appliance; a VPN handshake was not tested. Other VPNs have no managed resources. |
+| **Services and system** | Managed mDNS settings and HAProxy DNS resolvers; selected configuration, status, lease, and monitoring data sources. | The mDNS lifecycle passed on a disposable appliance; HAProxy resolver writes are mock-tested only. Other DNS services have no managed resources. |
 
-List resources support mock-tested discovery and configuration generation for
-the managed resource types. Read-only data sources do not provide resource
-lifecycle management: aliases return a typed list, while most other sources
-return JSON. The API coverage badge measures mapped OpenAPI operations; it is
-not the same as the future configuration-management coverage goal below.
+List resources support discovery and configuration generation for the managed
+resource types. A subset passed live discovery on one disposable appliance;
+firewall-rule and HAProxy-resolver discovery remain excluded. Read-only data
+sources do not provide resource lifecycle management: aliases return a typed
+list, while most other sources return JSON. The API coverage badge measures
+mapped OpenAPI operations; it is not the same as the future
+configuration-management coverage goal below.
 
 ### 🚀 4.2 Future resource-management targets
 
@@ -105,5 +109,6 @@ flowchart LR
 2. **M2 — Core Resources and Import:** Managed firewall and WireGuard resources,
    import, and discovery are experimental; the proposed extensions remain
    future work.
-3. **M3 — CI/CD & Testing:** Offline mock tests and CI are implemented.
-   Live acceptance tests against an isolated pfSense instance are future work.
+3. **M3 — CI/CD & Testing:** Offline mock tests and an automated acceptance
+   workflow are implemented. Live trials cover selected features; broader
+   coverage and resolution of live API failures remain future work.

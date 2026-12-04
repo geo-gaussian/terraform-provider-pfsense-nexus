@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+printf '%s\n' "$*" >> "$MOCK_CALLS"
+case "$1 $2" in
+  "sts get-caller-identity")
+    printf '%s\n' "${MOCK_ACCOUNT:-account-test}"
+    ;;
+  "ec2 describe-instances")
+    [ "${MOCK_DESCRIBE_FAILURE:-0}" = 0 ] || exit 1
+    printf '%s\n' "${MOCK_INSTANCES:-}"
+    ;;
+  "ec2 terminate-instances" | "ec2 wait") ;;
+  *) exit 1 ;;
+esac

@@ -178,8 +178,11 @@ func writeBadge(path string, value badge) error {
 }
 
 func run() error {
+	if len(os.Args) == 4 && os.Args[1] == "acceptance" {
+		return writeAcceptanceCoverage(os.Args[2], os.Args[3])
+	}
 	if len(os.Args) != 3 {
-		return fmt.Errorf("usage: go run ./tools/coverage RAW_PROFILE OUTPUT_DIRECTORY")
+		return fmt.Errorf("usage: go run ./tools/coverage [acceptance] RAW_PROFILE OUTPUT_DIRECTORY")
 	}
 	if err := validateEvidence(implemented); err != nil {
 		return err
@@ -208,6 +211,32 @@ func run() error {
 		return err
 	}
 	printCoverage(covered, total, unit, api, len(ops))
+	return nil
+}
+
+func writeAcceptanceCoverage(rawPath, dir string) error {
+	profile, covered, total, err := readProfile(rawPath)
+	if err != nil {
+		return err
+	}
+	if covered == 0 {
+		return fmt.Errorf("acceptance profile contains no covered statements")
+	}
+	value, err := coverageBadge("acceptance", covered, total)
+	if err != nil {
+		return err
+	}
+	badgeDir := filepath.Join(dir, "badges")
+	if err := os.MkdirAll(badgeDir, 0o755); err != nil {
+		return err
+	}
+	if err := os.WriteFile(filepath.Join(dir, "acceptance.out"), profile, 0o644); err != nil {
+		return err
+	}
+	if err := writeBadge(filepath.Join(badgeDir, "acceptance.json"), value); err != nil {
+		return err
+	}
+	fmt.Printf("Acceptance statements: %d/%d (%s)\n", covered, total, value.Message)
 	return nil
 }
 

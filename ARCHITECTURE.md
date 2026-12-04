@@ -27,12 +27,13 @@ source is `geo-gaussian/pfsense-nexus`; the local Terraform provider name is
   gateways, selected service configuration and status, VPN
   configuration and status, and system health and discovery.
 
-Login and alias listing have been exercised on one appliance. Firewall writes
-and reloads, DNS service writes, WireGuard operations and key generation,
-resource discovery, and read-only data sources other than alias listing have
-only been tested against mock servers. Appliance compatibility remains
-unverified. Do not use write resources on a production firewall until they have
-been validated in an isolated environment.
+Disposable pfSense Plus 26.07.2 AWS trials passed for alias, schedule, disabled
+limiter, mDNS and WireGuard lifecycles, and ephemeral WireGuard key generation.
+A later trial passed the selected data-source and discovery tests, with known
+failing cases excluded. Other managed resources remain mock-tested only, and
+compatibility with other appliance versions remains unverified. Do not use
+write resources on a production firewall until they have been validated in an
+isolated environment.
 
 ## 🧩 Components
 
@@ -128,8 +129,8 @@ that resource.
 
 The included OpenAPI specification has no WireGuard-specific apply or reload
 operation, so WireGuard mutations use the documented operations without an
-additional apply call. The WireGuard endpoints and writes are mock-tested but
-have not been validated against a live appliance.
+additional apply call. WireGuard settings, tunnel and peer lifecycles passed on
+a disposable appliance; a VPN handshake was not tested.
 
 ## 🌐 DNS service lifecycle
 
@@ -174,24 +175,31 @@ the specification.
 Tests use mock HTTP servers; when Terraform is available, tests also exercise
 the provider protocol. The installed pre-commit hook checks staged line and
 size limits, then runs lint and tests on the working tree. CI builds first,
-then runs lint and tests in parallel; the default-branch ruleset requires the
-lint job. Live acceptance tests are not yet implemented and should use an
-isolated, disposable firewall with test-only credentials. See
-[DEVELOPMENT.md](DEVELOPMENT.md) for the size limits and checker scope.
+then runs lint and tests in parallel; the default-branch ruleset requires both
+jobs. On `main` pushes and opted-in manual branch runs, acceptance follows
+successful lint and tests using a disposable appliance. Known failing cases are
+temporarily excluded. See [DEVELOPMENT.md](DEVELOPMENT.md) for acceptance
+details, size limits and checker scope.
 
 ```mermaid
 flowchart LR
   Build[Build] --> Lint[Lint]
   Build --> Test[Tests and coverage]
+  Lint --> Acceptance[Acceptance job]
+  Test --> Acceptance
   Lint --> Pages[Pages deployment job]
   Test --> Pages
+  Acceptance --> Pages
   Pages --> Current{Main commit still current?}
   Current -->|Yes| Deploy[Deploy coverage badges]
   Current -->|No| Skip[Skip deployment]
 ```
 
-The Pages job runs only for pushes to `main` after both lint and tests succeed.
-Pull requests, tag pushes, and reusable release validation do not deploy Pages.
+The acceptance job runs for `main` pushes or opted-in manual runs, after both
+lint and tests succeed. The Pages job runs only for pushes to `main` after
+both succeed and acceptance finishes. If acceptance fails, its badge is
+unavailable; unit and API badges can still be published. Pull requests, tag
+pushes and reusable release validation run neither job.
 
 ## 📦 Release flow
 

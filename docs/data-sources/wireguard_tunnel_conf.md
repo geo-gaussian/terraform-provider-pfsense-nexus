@@ -10,7 +10,7 @@ can still contain the rendered configuration. Protect them accordingly.
 
 ```terraform
 data "pfsense_wireguard_tunnel_conf" "site" {
-  name = "wg0"
+  name = "tun_wg0"
 }
 
 output "wireguard_conf" {

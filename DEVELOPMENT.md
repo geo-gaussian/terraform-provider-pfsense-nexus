@@ -120,7 +120,7 @@ conceal an oversized staged file. The hook then runs the full lint and test
 commands on the working tree; unstaged changes can therefore also block a
 commit. Run `pnpm run setup-hooks` after cloning to install the hook. The CI
 lint job runs the working-tree checks, and the default-branch ruleset requires
-that job to pass before merging.
+both lint and tests to pass before merging.
 
 ## 🔌 Adding a New Resource via `tfplugingen-openapi`
 
@@ -241,10 +241,225 @@ though the generic Spec Kit tasks template describes tests as optional. Each
 story's independent test and acceptance scenarios should identify the expected
 behaviour and relevant failure cases.
 
-## 🖥️ Planning live acceptance tests
+## 🖥️ Live acceptance tests
 
-Live acceptance tests and an appliance provisioning workflow are not yet
-implemented. Use an isolated, disposable pfSense environment and test-only
-credentials when adding them. Do not expose credentials or the appliance to
-untrusted pull request code. Validate image availability, networking, and
-runner support before choosing a virtualisation approach.
+The opt-in alias and WireGuard tests exercise create, refresh, update, import
+and destroy through Terraform against a Nexus appliance. They check Terraform
+state and verify that the managed objects are absent after destruction. Both
+harnesses also run against mock servers in the offline suite. The alias test
+passed on a disposable pfSense Plus 26.07.2 AWS instance.
+
+Use only an isolated, disposable appliance with test-only credentials. The alias
+test changes firewall configuration and initiates filter reloads; it does not
+verify reload completion. Never run these tests against a production firewall. Set
+`PFSENSE_ACC_URL`, `PFSENSE_ACC_USERNAME` and `PFSENSE_ACC_PASSWORD` in the
+environment without recording their values in shell history or logs. TLS
+certificate verification is enabled by default; set `PFSENSE_ACC_INSECURE` to
+`true` only for an isolated test appliance with a self-signed certificate.
+Then run:
+
+```sh
+TF_ACC=1 PFSENSE_ACC_DISPOSABLE=1 go test -count=1 -run '^TestAccFirewallAliasLifecycle$' -v .
+```
+
+For WireGuard configuration testing on a **fresh** disposable appliance:
+
+```sh
+TF_ACC=1 PFSENSE_ACC_DISPOSABLE=1 go test -count=1 -run '^TestAccWireGuardLifecycle$' -v .
+```
+
+The following additional tests exercise the read-only data sources and the
+WireGuard ephemeral key-pair resource. They are included in the automated
+workflow. The `pfsense_firmware_info` data source is explicitly excluded from
+live acceptance because the AWS appliance reports that firmware information is
+unavailable for its hardware model. Four other failing data sources are
+temporarily excluded from the fixture, as described below.
+
+```sh
+TF_ACC=1 PFSENSE_ACC_DISPOSABLE=1 go test -count=1 -run '^TestAcc(DataSources|EphemeralKeyPair)$' -v .
+```
+
+The ephemeral key-pair test passed on a disposable pfSense Plus 26.07.2 AWS
+instance. On the same trial, four other read-only data sources returned HTTP
+400: HAProxy was not running; interface statistics and UPnP configuration
+reported missing interfaces; and the IPsec widget reported an API-side JSON
+decoding error. These four cases are disabled in the live fixture until the
+appliance prerequisites or API behaviour are resolved.
+
+The WireGuard test refuses an appliance with existing tunnels or peers, changes
+the global settings, and creates a tunnel and peer with generated test keys. It
+also reads the tunnel's rendered configuration, which may contain a private key
+in Terraform state. It does not test a VPN handshake. Terraform cannot reset
+the global settings on destroy, and failed or interrupted operations can leave
+untracked resources; always dispose of the appliance, including after a
+successful test. The lifecycle and tunnel configuration data-source check
+passed on a disposable pfSense Plus 26.07.2 AWS instance. The check compares
+the public key derived from the rendered private key rather than requiring
+identical private-key bytes.
+
+The alias test uses a random alias name, refuses to modify an existing alias, and
+attempts cleanup even after a failure, including when Terraform state is lost.
+An interrupted process, an unavailable API, or a failed import or reload can
+still leave changes behind. Inspect the reported alias and appliance
+configuration if cleanup fails; dispose of the appliance afterwards.
+
+The mDNS test requires a disposable appliance with mDNS disabled. It enables
+the service, changes its reflection setting, imports the singleton and checks
+that destroy disables it. This lifecycle passed on a disposable pfSense Plus
+26.07.2 AWS instance:
+
+```sh
+TF_ACC=1 PFSENSE_ACC_DISPOSABLE=1 go test -count=1 -run '^TestAccMDNSLifecycle$' -v .
+```
+
+The firewall schedule test creates, updates, imports and destroys a randomly
+named schedule. It requires an isolated disposable appliance. It passed with a
+mock server and on a disposable pfSense Plus 26.07.2 AWS instance:
+
+```sh
+TF_ACC=1 PFSENSE_ACC_DISPOSABLE=1 go test -count=1 -run '^TestAccFirewallScheduleLifecycle$' -v .
+```
+
+The firewall limiter test creates a disabled limiter, updates and imports it,
+then verifies its removal. It passed with a mock server and on a disposable
+pfSense Plus 26.07.2 AWS instance. It does not exercise active traffic:
+
+```sh
+TF_ACC=1 PFSENSE_ACC_DISPOSABLE=1 go test -count=1 -run '^TestAccFirewallLimiterLifecycle$' -v .
+```
+
+The discovery test queries the supported list resource types and checks the
+mDNS and WireGuard settings identities. On the live appliance, discovery failed
+because the HAProxy response omitted its resolver list and firewall rules
+contained duplicate identifiers. A subsequent trial confirmed that four
+non-read-only WAN rules shared an identifier. These failures remain unresolved;
+discovery deliberately reports them rather than assuming an omitted list is
+empty or merging ambiguous rule identities. The live fixture temporarily
+excludes HAProxy resolver and firewall rule discovery; the offline mock test
+still exercises all list resource types:
+
+```sh
+TF_ACC=1 PFSENSE_ACC_DISPOSABLE=1 go test -count=1 -run '^TestAccListResources$' -v ./internal/provider
+```
+
+### ☁️ Automated AWS acceptance
+
+The [build and deploy workflow](.github/workflows/build-and-deploy.yaml)
+runs acceptance for pushes to `main`. To run it on demand, select a branch of
+this repository when dispatching the workflow and enable `run-acceptance`.
+Both paths wait for the build, lint and test jobs to succeed before provisioning
+a fresh pfSense Plus appliance and an SSM relay. If a prerequisite fails or is
+skipped, acceptance is skipped. Pull requests run the offline suite only, and
+acceptance is not a required pull request check. The single acceptance job runs
+the selected branch's code with provisioning credentials, so only trusted
+contributors must be allowed to modify and dispatch branches. The workflow does
+not select code from forks.
+
+A temporary GitHub Actions trial of the simplified manual workflow passed the
+remaining live tests and produced a separate coverage artefact. For JSON-based
+data sources, the test checks for valid, non-null JSON, not the contents of
+every response or behaviour across appliance configurations. The automatic
+`main` run and Pages publication remain unverified.
+
+The appliance and relay have public addresses for outbound access, but their
+security groups expose no public inbound ports. The
+appliance accepts GUI and Nexus traffic only from the relay. The workflow
+enables Nexus and adds a
+relay-only WAN rule using GUI form automation, then runs the acceptance tests
+over an SSM tunnel. A rejected GUI login is retried twice, 45 seconds apart,
+to allow the appliance to initialise its disposable password; other bootstrap
+errors fail immediately. This GUI bootstrap is not a documented Netgate API and may
+break when appliance versions change. It has passed local and temporary GitHub
+Actions trials. The disabled cases remain unresolved.
+
+The workflow attempts immediate instance destruction, including after failure.
+An independent AWS Lambda runs every 15 minutes and removes expired,
+appropriately tagged instances, session documents and password parameters in
+the dedicated acceptance namespace. Instances expire three hours after a run
+starts. CloudWatch alarms report janitor errors or missing
+invocations via SNS; confirm the subscription email and monitor the alarms.
+Malformed or missing expiry and VPC tags trigger an error rather than deletion.
+IAM termination permissions use the project and VPC tags; restrict who can
+add or change these tags, and audit any other policies on the GitHub role.
+The safeguard cannot guarantee a hard cost cap: AWS outages, altered tags,
+permissions, failed notifications or an unavailable scheduler can leave
+resources running. Monitor the account and configure AWS billing alerts.
+
+The appliance's disposable password is generated by the runner. EC2 user data,
+instance metadata, Terraform state and runner files may contain it; restrict
+access to these and never upload them as artefacts. A hosted runner is required
+so its temporary files are discarded. The appliance's self-signed certificates
+are accepted only through loopback SSM tunnels. Keep IAM and repository secrets
+away from untrusted code. The live job collects a separate provider-process
+statement-coverage profile; it does not measure API or feature coverage.
+
+#### One-time AWS foundation
+
+Before deploying, review the [foundation](tests/acceptance/aws/foundation/)
+Terraform plan and associated IAM policies. It creates a persistent VPC,
+networking, relay IAM role, Lambda, EventBridge schedule, log group, SNS topic
+and CloudWatch alarms, and adds a policy to the existing GitHub OIDC role.
+These resources can incur charges even between runs. Keep foundation state
+secure and durable; do not delete it after applying. The role's trust permits
+the provisioning environment on branches of this repository via GitHub OIDC;
+the configuration checks the trust policy before attaching its permissions.
+
+Set the following Terraform environment variables for an AWS account and
+region where the pfSense Plus Marketplace subscription is active:
+
+- `TF_VAR_region`: AWS region.
+- `TF_VAR_account_id`: the intended AWS account ID. The provider refuses to
+  operate when the credentials belong to another account.
+- `TF_VAR_vpc_cidr`: a dedicated IPv4 VPC CIDR with a `/16` to `/20` prefix.
+- `TF_VAR_pfsense_ami`: subscribed pfSense Plus AMI ID in that region.
+- `TF_VAR_relay_ami`: an SSM-capable Linux AMI ID in that region.
+- `TF_VAR_alarm_email`: an address for the SNS alarm subscription.
+- `TF_VAR_github_repository_id` and `TF_VAR_github_owner_id`: the immutable
+  GitHub repository and owner IDs.
+- Optionally `TF_VAR_github_role_name`: the existing role, defaulting to
+  `acceptance-tests`.
+
+Use an appropriately privileged operator identity, not the GitHub role:
+Inherited AWS credential environment variables can override an AWS profile;
+clear them or use an isolated environment, and verify the identity before
+planning or applying. The account-ID guard is required in addition to this
+check.
+
+```sh
+terraform -chdir=tests/acceptance/aws/foundation init
+terraform -chdir=tests/acceptance/aws/foundation plan
+terraform -chdir=tests/acceptance/aws/foundation apply
+```
+
+Confirm the SNS subscription from its email. Configure these GitHub repository
+variables from the foundation outputs and the input values above:
+
+| Variable | Value |
+| --- | --- |
+| `ACCEPTANCE_AWS_REGION` | `TF_VAR_region` |
+| `ACCEPTANCE_AWS_ACCOUNT_ID` | `TF_VAR_account_id` |
+| `ACCEPTANCE_VPC_ID` | `vpc_id` output |
+| `ACCEPTANCE_SUBNET_ID` | `subnet_id` output |
+| `ACCEPTANCE_FIREWALL_SECURITY_GROUP_ID` | `firewall_security_group_id` output |
+| `ACCEPTANCE_RELAY_SECURITY_GROUP_ID` | `relay_security_group_id` output |
+| `ACCEPTANCE_RELAY_INSTANCE_PROFILE` | `relay_instance_profile` output |
+| `ACCEPTANCE_PFSENSE_AMI` | `TF_VAR_pfsense_ami` |
+| `ACCEPTANCE_RELAY_AMI` | `TF_VAR_relay_ami` |
+
+The `acceptance-provision` environment must permit the repository branches
+that will run acceptance. Apply the foundation with
+`TF_VAR_allow_legacy_main_trust=true`, back up the existing role trust outside
+the repository, and set it to the `github_provisioning_trust_policy` output.
+The trust permits the named workflow and provisioning environment on any
+repository branch. This intentionally grants selected branch code the
+provisioning role's permissions; do not use it for untrusted branches or forks.
+The default GitHub OIDC subject template is sufficient.
+
+Set the repository secret `ACCEPTANCE_AWS_ROLE_ARN` to the existing OIDC role
+ARN. Keep the AMI variables consistent with the foundation IAM policy when
+upgrading. A push to `main` then starts the workflow; missing configuration
+causes a visible failure. Verify a successful live run, both normal and
+scheduled cleanup, and alarms before relying on automation. A local trial
+verified immediate appliance termination, scheduled relay termination, root
+volume deletion and SNS test-message delivery. The main-branch workflow itself
+has not yet undergone that end-to-end verification.
