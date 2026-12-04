@@ -43,6 +43,7 @@ alrtoln
 descr
 diag
 tfsdk
+ResourceBehavior
 tftypes
 oapi
 onetoone
@@ -67,6 +68,7 @@ fwmark
 inpkts
 outpkts
 UPnP
+NATPMP
 neighbor
 pflow
 PFlow

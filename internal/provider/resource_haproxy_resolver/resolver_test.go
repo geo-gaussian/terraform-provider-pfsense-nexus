@@ -46,13 +46,13 @@ func TestResolverLifecycle(t *testing.T) {
 			current.Id = &id
 			_ = json.NewEncoder(w).Encode(current)
 		case req.Method == http.MethodPost && req.URL.Path == "/ports/haproxy/resolvers/resolver-1":
-			id := "resolver-1"
+			id := "resolver-2"
 			current = &api.HaproxyResolver{Id: &id}
 			if err := json.NewDecoder(req.Body).Decode(current); err != nil {
 				t.Fatal(err)
 			}
 			_ = json.NewEncoder(w).Encode(current)
-		case req.Method == http.MethodDelete && req.URL.Path == "/ports/haproxy/resolvers/resolver-1":
+		case req.Method == http.MethodDelete && req.URL.Path == "/ports/haproxy/resolvers/resolver-2":
 			current = nil
 			_, _ = w.Write([]byte(`{"result":"success"}`))
 		case req.Method == http.MethodPost && req.URL.Path == "/ports/haproxy/apply":
@@ -91,13 +91,15 @@ func TestResolverLifecycle(t *testing.T) {
 		t.Fatalf("unexpected created state: %#v", created)
 	}
 	created.Name = types.StringValue("second")
+	created.ID = types.StringUnknown()
 	update := resource.UpdateResponse{State: tfsdk.State{Schema: s}}
 	r.Update(ctx, resource.UpdateRequest{Plan: resolverPlan(t, s, created), State: create.State}, &update)
 	if update.Diagnostics.HasError() {
 		t.Fatal(update.Diagnostics)
 	}
 	var updated resolverModel
-	if diags := update.State.Get(ctx, &updated); diags.HasError() || updated.Name.ValueString() != "second" {
+	if diags := update.State.Get(ctx, &updated); diags.HasError() ||
+		updated.Name.ValueString() != "second" || updated.ID.ValueString() != "resolver-2" {
 		t.Fatalf("unexpected updated state: %#v, %v", updated, diags)
 	}
 	read := resource.ReadResponse{State: update.State}

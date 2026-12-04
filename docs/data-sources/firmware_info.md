@@ -1,5 +1,7 @@
 # 🧭 pfsense_firmware_info (Data Source)
 
+[![Read: Blocked](https://img.shields.io/badge/Read-Blocked-red)](https://github.com/geo-gaussian/terraform-provider-pfsense-nexus/blob/main/DEVELOPMENT.md#acceptance-data-source-firmware-info)
+
 Reads the installed firmware version and available upgrade information. It
 does not install or upgrade firmware.
 

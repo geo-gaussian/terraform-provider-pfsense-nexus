@@ -48,6 +48,9 @@ features and limitations.
 - Follow the repository's cspell configuration and update documentation when
   behaviour or development workflows change.
 - Keep examples free of credentials and other sensitive information.
+- Acceptance documentation updates are encouraged when provider capabilities
+  or test evidence change. See the domain inventory and status legend in
+  `DEVELOPMENT.md`; this recommendation is not a new blocking quality gate.
 
 ## 📏 Maintainability Limits
 
@@ -92,6 +95,7 @@ sequenceDiagram
     Impl->>Client: Route every HTTP request through NexusClient.DoRequest
     Dev->>Test: 4. Add mock HTTP and provider-protocol tests as applicable
     Test-->>Dev: 5. Compare coverage with the base revision; justify any decrease, then lint
+    Test-->>Dev: 6. Review affected acceptance rows and badges (recommended)
 ```
 
 ## 🧪 Test Quality and Coverage
@@ -114,6 +118,28 @@ sequenceDiagram
   weakening production error handling.
 - `pnpm run coverage` already runs `go test -race ./...`; run that Go command
   separately only when race testing is needed without a coverage report.
+
+### 📚 Recommended acceptance documentation review
+
+When adding resources, data sources, lists, ephemeral operations, or tests,
+consider updating the corresponding domain tables in `DEVELOPMENT.md` and the
+operation badges on their reference pages. The same review is useful when a
+test is changed, excluded, or enabled again.
+
+- Keep resources, data sources, and lists in separate, compact domain tables;
+  add ephemeral operations separately where applicable.
+- Review operation statuses, test links, prerequisites, configuration limits,
+  and the recorded appliance version together.
+- Distinguish successful lifecycle assertions from basic JSON reads, empty
+  query completion, singleton identity checks, and replacement behaviour.
+- Do not promote a badge using mock-only evidence or imply that a disabled
+  fixture verifies active traffic. Document blocked and untested operations.
+- Keep table rows and reference-page badges consistent. List discovery has its
+  own badge on the managed resource page, separate from lifecycle operations.
+
+These are encouraged contributor and review practices, not extra Definition
+of Done, CI, commit, or merge gates. Existing documentation-accuracy, focused
+test, coverage, and safety requirements remain unchanged.
 
 ## ✅ Definition of Done for Any New Resource
 

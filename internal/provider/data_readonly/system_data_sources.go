@@ -5,6 +5,7 @@ import (
 
 	"github.com/geo-gaussian/terraform-provider-pfsense-nexus/internal/api"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
+	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 )
 
 func NewSystemSummary() datasource.DataSource {
@@ -113,9 +114,17 @@ func NewInterfaceStats() datasource.DataSource {
 	return newSensitiveDataSource(
 		"interface_stats",
 		"Reads network interface traffic statistics and host addresses.",
-		nil,
-		func(ctx context.Context, client *api.ClientWithResponses, _ map[string]string) (apiResponse, error) {
-			return client.GetIfStatsWithResponse(ctx)
+		map[string]schema.Attribute{
+			"interface": schema.StringAttribute{
+				Optional: true, Description: "Assigned interface name. When omitted, the API selects its default interface.",
+			},
+		},
+		func(ctx context.Context, client *api.ClientWithResponses, args map[string]string) (apiResponse, error) {
+			var params api.GetIfStatsParams
+			if name, ok := args["interface"]; ok {
+				params.If = &name
+			}
+			return client.GetIfStatsWithResponse(ctx, &params)
 		},
 	)
 }

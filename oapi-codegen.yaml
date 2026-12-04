@@ -135,6 +135,7 @@ output-options:
     - GetNDPTable
     - GetServicesStatus
     - GetUPnP
+    - SetUPnP
     - GetUPnPStatus
     - GetServiceWatchdogServices
     - GetSystemSummary
@@ -152,5 +153,10 @@ output-options:
     - GetIfStats
     - GetInterfacesWidgets
     - GetInterfaceStatisticsWidget
+    - GetInstalledPackages
+    - InstallPackages
+    - GetInstallProgress
+    - GetHaproxyGlobal
+    - SetHaproxyGlobal
     - DoFilterReload
     - GetFilterReloadStatus

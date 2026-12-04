@@ -1,5 +1,7 @@
 # 🗝️ pfsense_wireguard_key_pair (Ephemeral Resource)
 
+[![Generate: Live verified](https://img.shields.io/badge/Generate-Live_verified-brightgreen)](https://github.com/geo-gaussian/terraform-provider-pfsense-nexus/blob/main/DEVELOPMENT.md#acceptance-ephemeral-resource-wireguard-key-pair)
+
 Generates a WireGuard key pair using the firewall API. This is an action, so it
 is exposed as an ephemeral resource rather than a repeatable data source.
 

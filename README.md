@@ -1,9 +1,9 @@
 # 🌐 Terraform Provider for pfSense Nexus
 
-[![Continuous Integration coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fgeo-gaussian.github.io%2Fterraform-provider-pfsense-nexus%2Funit.json)](https://app.codecov.io/gh/geo-gaussian/terraform-provider-pfsense-nexus)
-[![Quality Assurance coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fgeo-gaussian.github.io%2Fterraform-provider-pfsense-nexus%2Facceptance.json)](#-coverage)
-[![Implementation coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fgeo-gaussian.github.io%2Fterraform-provider-pfsense-nexus%2Fapi.json)](#-coverage)
-[![Licence: BSD 3-Clause](https://img.shields.io/badge/license-BSD--3--Clause-blue)](LICENSE)
+[![Continuous Integration Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fgeo-gaussian.github.io%2Fterraform-provider-pfsense-nexus%2Funit.json)](https://app.codecov.io/gh/geo-gaussian/terraform-provider-pfsense-nexus)
+[![Quality Assurance Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fgeo-gaussian.github.io%2Fterraform-provider-pfsense-nexus%2Facceptance.json)](#-coverage)
+[![Implementation Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fgeo-gaussian.github.io%2Fterraform-provider-pfsense-nexus%2Fapi.json)](#-coverage)
+[![Licence: BSD 3-Clause](https://img.shields.io/badge/License-BSD--3--Clause-blue)](LICENSE)
 
 This experimental provider manages firewall aliases, NAT and filter rules,
 schedules, traffic shapers, limiters, packet-flow exporters, virtual IPs,
@@ -15,13 +15,18 @@ It uses Netgate's OpenAPI specification and HashiCorp's Terraform Plugin
 Framework.
 
 **Status:** Disposable pfSense Plus 26.07.2 AWS trials passed for alias,
-schedule, disabled limiter, mDNS and WireGuard lifecycles, and WireGuard
-ephemeral key generation. A VPN handshake, active limiter traffic and filter
-reload completion were not tested. A later trial passed the selected live
-data-source and discovery tests, with known failing cases excluded; other
-managed resources remain mock-tested only. Do not use these resources on a
-production firewall. Verify API behaviour, compatibility and recovery in an
-isolated environment first.
+schedule, disabled limiter and ALTQ root, disabled NAT and PFlow exporter,
+`other`-mode virtual IP, HAProxy resolver, mDNS and WireGuard lifecycles, and
+WireGuard ephemeral key generation. Selected data-source and discovery tests
+also passed, with known failing cases excluded. Filter-rule writes remain
+mock-tested only. Active traffic shaping, NAT and flow export, ALTQ child queues,
+a VPN handshake and filter reload completion were not tested. Do not use these
+resources on a production firewall. Verify API behaviour, compatibility and
+recovery in an isolated environment first.
+
+See the [acceptance inventory by domain](DEVELOPMENT.md#acceptance-coverage)
+for operation statuses, assertion scope and blocked cases. Reference-page
+badges link to the same evidence; they are not latest-run CI indicators.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the component and request lifecycle
 overview.
@@ -37,6 +42,10 @@ Outbound NAT and global PFlow options remain read-only: the API does not
 provide the complete delete or reset lifecycle needed to manage them safely.
 Firewall resource mutations initiate a filter reload but do not confirm its
 completion.
+
+API-assigned values omitted from an update plan, such as schedule labels, are
+retained in update requests. A computed ID omitted from configuration does not force
+replacement when the API supports in-place updates.
 
 The provider routes firewall and WireGuard operations through
 `/api/device/pfsense/localhost/api`. This assumes the controller's local firewall
@@ -60,6 +69,8 @@ and retains its other settings. HAProxy resolver changes apply the complete
 HAProxy configuration, including changes staged outside Terraform. If an
 HAProxy apply fails after a write, inspect the configuration and apply it
 manually before retrying; a refresh alone does not retry the apply.
+Nexus changes a resolver's ID when its configuration changes; the provider
+retains the returned ID and allows the resource identity to change on update.
 
 Read-only data sources cover the DNS Resolver and Forwarder, CoreDNS, Dynamic
 DNS, mDNS, DNS lookup, and HAProxy DNS resolver settings or status. See the
@@ -300,8 +311,9 @@ The tests check formatting and use mock HTTP servers; when the Terraform CLI is
 available they also exercise create, update, import, refresh, and destroy
 through the actual provider protocol. They do not replace live acceptance tests.
 The live acceptance job runs after successful lint and tests on `main` pushes
-or on demand for a selected repository branch. Known failing cases are
-temporarily excluded, and acceptance is not a required pull request check. See
+or on demand for a selected repository branch. It prepares HAProxy and disabled
+UPnP before testing. The IPsec widget, firewall rule discovery and unsupported
+firmware remain excluded, and acceptance is not a required pull request check. See
 [DEVELOPMENT.md](DEVELOPMENT.md) for setup and safety requirements.
 The installed Git hook checks staged lines and sizes, then runs lint and tests
 on the working tree. CI builds first, then runs lint and tests in parallel and

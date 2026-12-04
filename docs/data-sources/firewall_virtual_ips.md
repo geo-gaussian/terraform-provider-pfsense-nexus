@@ -1,5 +1,7 @@
 # 🧭 pfsense_firewall_virtual_ips (Data Source)
 
+[![Read: Limited verification](https://img.shields.io/badge/Read-Limited_verification-yellow)](https://github.com/geo-gaussian/terraform-provider-pfsense-nexus/blob/main/DEVELOPMENT.md#acceptance-data-source-firewall-virtual-ips)
+
 Reads configured firewall virtual IPs.
 
 ## 🧪 Example Usage

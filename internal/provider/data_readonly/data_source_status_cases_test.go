@@ -1,6 +1,10 @@
 package data_readonly
 
-import "net/http"
+import (
+	"net/http"
+
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
+)
 
 var readStatusAndFailureCases = []readDataSourceCase{
 	{
@@ -58,9 +62,31 @@ var readStatusAndFailureCases = []readDataSourceCase{
 		name:       "interface statistics",
 		dataSource: NewInterfaceStats,
 		path:       "/system/status/ifstats",
+		configured: map[string]tftypes.Value{"interface": tftypes.NewValue(tftypes.String, nil)},
 		status:     http.StatusOK,
 		body:       `{}`,
 		wantJSON:   `{}`,
+		sensitive:  true,
+	},
+	{
+		name:       "interface statistics selecting WAN",
+		dataSource: NewInterfaceStats,
+		path:       "/system/status/ifstats",
+		query:      "if=wan",
+		configured: map[string]tftypes.Value{"interface": tftypes.NewValue(tftypes.String, "wan")},
+		status:     http.StatusOK,
+		bodyFile:   "../../../tests/fixtures/interface-stats-wan.json",
+		sensitive:  true,
+	},
+	{
+		name:       "interface statistics unavailable interface",
+		dataSource: NewInterfaceStats,
+		path:       "/system/status/ifstats",
+		query:      "if=missing",
+		configured: map[string]tftypes.Value{"interface": tftypes.NewValue(tftypes.String, "missing")},
+		status:     http.StatusBadRequest,
+		bodyFile:   "../../../tests/fixtures/interface-stats-missing.json",
+		wantError:  true,
 		sensitive:  true,
 	},
 	{

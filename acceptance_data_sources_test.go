@@ -49,15 +49,9 @@ func runDataSourcesAcceptance(t *testing.T, config acceptanceConfig) {
 	// The firmware endpoint is unavailable on the disposable AWS appliance.
 	delete(expected, "pfsense_firmware_info")
 	t.Log("pfsense_firmware_info is excluded: firmware information is unavailable on the AWS appliance")
-	for name, reason := range map[string]string{
-		"pfsense_haproxy_resolver_stats": "HAProxy is not running on the fresh appliance",
-		"pfsense_interface_stats":        "the required interface is unavailable",
-		"pfsense_ipsec_widget":           "Nexus cannot decode connected.p1",
-		"pfsense_upnp_config":            "the UPnP interface is unavailable",
-	} {
-		delete(expected, name)
-		t.Logf("%s is excluded: %s", name, reason)
-	}
+	// Nexus cannot decode the IPsec widget's connected.p1 data.
+	delete(expected, "pfsense_ipsec_widget")
+	t.Log("pfsense_ipsec_widget is excluded: Nexus cannot decode connected.p1")
 	for _, item := range state.Values.Root.Resources {
 		if _, ok := expected[item.Type]; !ok {
 			t.Errorf("unexpected data source in state: %s", item.Type)

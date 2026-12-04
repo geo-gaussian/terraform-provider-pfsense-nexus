@@ -1,0 +1,8 @@
+{
+	"disabled": true,
+	"interface": "wan",
+	"ipprotocol": "inet",
+	"external": { "type": "address", "address": "192.0.2.10" },
+	"source": { "type": "address", "address": "198.51.100.10/32" },
+	"destination": { "type": "any" }
+}

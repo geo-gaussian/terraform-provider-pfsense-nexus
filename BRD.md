@@ -47,14 +47,15 @@ live failures.
 
 | Subsystem | Current capability | Limitation |
 | :--- | :--- | :--- |
-| **Firewall** | Managed aliases, filter rules, schedules, NAT rules, ALTQ queues, limiters, PFlow exporters, and virtual IPs; selected read-only data sources. | Alias, schedule and disabled limiter lifecycles passed on a disposable appliance; reload completion is unverified. Other writes are mock-tested only. Outbound NAT and global PFlow options are read-only. |
+| **Firewall** | Managed aliases, filter rules, schedules, NAT rules, ALTQ queues, limiters, PFlow exporters, and virtual IPs; selected read-only data sources. | Alias, schedule, disabled limiter and ALTQ root, disabled NAT and PFlow exporter, and `other`-mode virtual IP lifecycles passed on a disposable appliance. Filter-rule writes remain mock-tested only. Active traffic shaping, NAT and flow export, ALTQ child queues and reload completion are unverified. Outbound NAT and global PFlow options are read-only. |
 | **Networking** | Read-only interface, gateway, and route data sources. | No managed network resources are implemented. |
 | **VPN** | WireGuard settings, tunnel, and peer resources; ephemeral key generation; WireGuard, IPsec, and OpenVPN reads. | WireGuard lifecycles and key generation passed on a disposable appliance; a VPN handshake was not tested. Other VPNs have no managed resources. |
-| **Services and system** | Managed mDNS settings and HAProxy DNS resolvers; selected configuration, status, lease, and monitoring data sources. | The mDNS lifecycle passed on a disposable appliance; HAProxy resolver writes are mock-tested only. Other DNS services have no managed resources. |
+| **Services and system** | Managed mDNS settings and HAProxy DNS resolvers; selected configuration, status, lease, and monitoring data sources. | mDNS and HAProxy resolver lifecycles passed on a disposable appliance; compatibility with other appliance versions is unverified. Other DNS services have no managed resources. |
 
 List resources support discovery and configuration generation for the managed
 resource types. A subset passed live discovery on one disposable appliance;
-firewall-rule and HAProxy-resolver discovery remain excluded. Read-only data
+HAProxy resolver discovery passed with a configured resolver; firewall-rule
+discovery remains excluded because of duplicate API identifiers. Read-only data
 sources do not provide resource lifecycle management: aliases return a typed
 list, while most other sources return JSON. The API coverage badge measures
 mapped OpenAPI operations; it is not the same as the future

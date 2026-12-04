@@ -79,7 +79,7 @@ func runListAcceptance(t *testing.T, url, username, password, insecure string, l
 	for _, factory := range New("acceptance")().Resources(context.Background()) {
 		var metadata resource.MetadataResponse
 		factory().Metadata(context.Background(), resource.MetadataRequest{ProviderTypeName: "pfsense"}, &metadata)
-		if live && (metadata.TypeName == "pfsense_firewall_rule" || metadata.TypeName == "pfsense_haproxy_resolver") {
+		if live && metadata.TypeName == "pfsense_firewall_rule" {
 			continue
 		}
 		if !strings.Contains(string(query), `list "`+metadata.TypeName+`"`) {

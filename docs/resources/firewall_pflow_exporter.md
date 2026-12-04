@@ -1,9 +1,18 @@
 # 🧭 pfsense_firewall_pflow_exporter (Resource)
 
+[![Create: Live verified](https://img.shields.io/badge/Create-Live_verified-brightgreen)](https://github.com/geo-gaussian/terraform-provider-pfsense-nexus/blob/main/DEVELOPMENT.md#acceptance-resource-firewall-pflow-exporter)
+[![Read: Live verified](https://img.shields.io/badge/Read-Live_verified-brightgreen)](https://github.com/geo-gaussian/terraform-provider-pfsense-nexus/blob/main/DEVELOPMENT.md#acceptance-resource-firewall-pflow-exporter)
+[![Update: Live verified](https://img.shields.io/badge/Update-Live_verified-brightgreen)](https://github.com/geo-gaussian/terraform-provider-pfsense-nexus/blob/main/DEVELOPMENT.md#acceptance-resource-firewall-pflow-exporter)
+[![Delete: Live verified](https://img.shields.io/badge/Delete-Live_verified-brightgreen)](https://github.com/geo-gaussian/terraform-provider-pfsense-nexus/blob/main/DEVELOPMENT.md#acceptance-resource-firewall-pflow-exporter)
+[![Import: Live verified](https://img.shields.io/badge/Import-Live_verified-brightgreen)](https://github.com/geo-gaussian/terraform-provider-pfsense-nexus/blob/main/DEVELOPMENT.md#acceptance-resource-firewall-pflow-exporter)
+[![Discovery: Limited verification](https://img.shields.io/badge/Discovery-Limited_verification-yellow)](https://github.com/geo-gaussian/terraform-provider-pfsense-nexus/blob/main/DEVELOPMENT.md#acceptance-list-firewall-pflow-exporter)
+
 Manages a packet-flow exporter.
 
-!> Experimental: mutations and reloads have only been tested against mock
-servers. Appliance behaviour and compatibility remain unverified.
+!> Experimental: a disabled-exporter lifecycle targeting loopback, including
+in-place update, import and out-of-band deletion, passed on a disposable pfSense
+Plus 26.07.2 AWS appliance. Active flow export, filter reload completion and
+compatibility with other appliance versions remain unverified.
 
 ## 🧪 Example Usage
 
@@ -14,7 +23,7 @@ resource "pfsense_firewall_pflow_exporter" "collector" {
   srcport = 2055
   dst     = "198.51.100.20"
   dstport = 2055
-  proto   = "udp"
+  proto   = "10"
   descr   = "Flow collector"
 }
 ```

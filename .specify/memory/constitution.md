@@ -1,13 +1,3 @@
-<!--
-Sync Impact Report
-Version change: 1.2.0 → 2.0.0
-Modified principles: none.
-Modified sections: Quality Workflow and Gates.
-Added sections: none.
-Removed sections: none.
-Follow-up TODO: none.
--->
-
 # 🏛️ pfSense Nexus Provider Constitution
 
 ## 🧭 Core Principles
@@ -61,6 +51,23 @@ accurately. Mock-server evidence MUST NOT be presented as live appliance
 compatibility. Documented examples MUST contain no credentials or other sensitive
 values.
 
+Contributors SHOULD update domain-grouped acceptance tables and per-document
+operation badges when new provider capabilities or added, changed, or excluded
+tests alter the documented evidence. Within each domain, keep resources, data
+sources, and list resources in separate, compact tables; describe ephemeral
+operations separately where applicable.
+
+Acceptance status MUST describe the evidence actually obtained: distinguish
+live verification, limited verification, blocked cases, untested operations,
+and tested replacement behaviour. A successful empty discovery query or
+valid-JSON read MUST NOT imply populated-result or full semantic verification.
+Record configuration limitations, prerequisites, test references, and the
+tested appliance version.
+
+Updating the inventory and badges is recommended to make coverage gaps and
+limitations easy to find. It is not an additional CI, commit, or merge gate;
+existing documentation-accuracy, testing, and coverage requirements still apply.
+
 ## 📋 Additional Engineering Constraints
 
 - Project-owned shell scripts MUST use POSIX shell syntax and `#!/bin/sh`.
@@ -93,6 +100,10 @@ values.
 - Run `go test -race ./...` when the coverage command has not already run it.
 - Review tests for meaningful assertions, representative error cases, and
   absence of dependence on a live appliance.
+- Spec Kit plans and tasks SHOULD include a review of the affected acceptance
+  inventory rows and operation badges when capabilities or test evidence change.
+  Reviewers SHOULD encourage these updates without treating an omitted inventory
+  refresh as a new blocking quality gate.
 - File and function size errors MUST prevent commits and merges. Individual
   warnings MUST be reported, and three or more warnings across lint commands
   MUST prevent commits and merges. Warning-producing lint tools MUST use a
@@ -112,4 +123,4 @@ for clarifications that do not change obligations. Reviewers MUST check proposed
 changes against these principles and the current `AGENTS.md` and `DEVELOPMENT.md`
 guidance.
 
-**Version**: 2.0.0 | **Ratified**: 2026-11-26 | **Last Amended**: 2026-11-26
+**Version**: 2.1.0 | **Ratified**: 2026-11-26 | **Last Amended**: 2026-12-04

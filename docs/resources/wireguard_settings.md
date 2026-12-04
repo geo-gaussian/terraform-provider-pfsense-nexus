@@ -1,9 +1,19 @@
 # 🔧 pfsense_wireguard_settings (Resource)
 
+[![Create: Live verified](https://img.shields.io/badge/Create-Live_verified-brightgreen)](https://github.com/geo-gaussian/terraform-provider-pfsense-nexus/blob/main/DEVELOPMENT.md#acceptance-resource-wireguard-settings)
+[![Read: Live verified](https://img.shields.io/badge/Read-Live_verified-brightgreen)](https://github.com/geo-gaussian/terraform-provider-pfsense-nexus/blob/main/DEVELOPMENT.md#acceptance-resource-wireguard-settings)
+[![Update: Not tested](https://img.shields.io/badge/Update-Not_tested-lightgrey)](https://github.com/geo-gaussian/terraform-provider-pfsense-nexus/blob/main/DEVELOPMENT.md#acceptance-resource-wireguard-settings)
+[![Delete: Limited verification](https://img.shields.io/badge/Delete-Limited_verification-yellow)](https://github.com/geo-gaussian/terraform-provider-pfsense-nexus/blob/main/DEVELOPMENT.md#acceptance-resource-wireguard-settings)
+[![Import: Not tested](https://img.shields.io/badge/Import-Not_tested-lightgrey)](https://github.com/geo-gaussian/terraform-provider-pfsense-nexus/blob/main/DEVELOPMENT.md#acceptance-resource-wireguard-settings)
+[![Discovery: Live verified](https://img.shields.io/badge/Discovery-Live_verified-brightgreen)](https://github.com/geo-gaussian/terraform-provider-pfsense-nexus/blob/main/DEVELOPMENT.md#acceptance-list-wireguard-settings)
+
 Manages the global WireGuard settings singleton.
 
-!> Settings creation has been tested on one disposable pfSense Plus 26.07.2 AWS
-instance. Other appliance versions and a VPN handshake remain unverified.
+!> The live fixture creates settings with `enable = true` and checks the enabled
+state on one disposable pfSense Plus 26.07.2 AWS instance. Settings update and
+import are not exercised by that fixture. Destroy only relinquishes management,
+without an API reset. Other appliance versions and a VPN handshake remain
+unverified.
 
 ## 🧪 Example Usage
 

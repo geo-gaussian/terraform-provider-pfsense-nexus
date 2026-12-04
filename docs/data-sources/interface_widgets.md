@@ -1,5 +1,7 @@
 # 🧭 pfsense_interface_widgets (Data Source)
 
+[![Read: Limited verification](https://img.shields.io/badge/Read-Limited_verification-yellow)](https://github.com/geo-gaussian/terraform-provider-pfsense-nexus/blob/main/DEVELOPMENT.md#acceptance-data-source-interface-widgets)
+
 Reads interface status and address details shown by the system dashboard. The
 JSON result is marked sensitive.
 

@@ -1,5 +1,7 @@
 # 🧭 pfsense_ipsec_widget (Data Source)
 
+[![Read: Blocked](https://img.shields.io/badge/Read-Blocked-red)](https://github.com/geo-gaussian/terraform-provider-pfsense-nexus/blob/main/DEVELOPMENT.md#acceptance-data-source-ipsec-widget)
+
 Reads IPsec tunnel and connection summary statistics.
 
 On the disposable AWS appliance, Nexus failed to decode the widget's

@@ -1,0 +1,10 @@
+{
+	"disabled": true,
+	"interface": "wan",
+	"source": { "address": "2001:db8:1::/64", "not": false },
+	"destination": {
+		"type": "prefix",
+		"address": "2001:db8:2::/64",
+		"not": false
+	}
+}

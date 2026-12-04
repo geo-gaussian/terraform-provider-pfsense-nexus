@@ -1,0 +1,1 @@
+{ "if": "wan", "ifstats": { "bytesin": 123, "bytesout": 456 } }

@@ -1,8 +1,11 @@
 # 🧭 pfsense_haproxy_resolver_stats (Data Source)
 
-Reads HAProxy DNS resolver statistics. Live appliance compatibility remains
-unverified. The disposable AWS appliance did not run HAProxy, so this read
-returned HTTP 400 and is excluded from live acceptance.
+[![Read: Limited verification](https://img.shields.io/badge/Read-Limited_verification-yellow)](https://github.com/geo-gaussian/terraform-provider-pfsense-nexus/blob/main/DEVELOPMENT.md#acceptance-data-source-haproxy-resolver-stats)
+
+Reads HAProxy DNS resolver statistics. The HAProxy package must be installed,
+the service running, and a global resolver configured. This read passed on a
+disposable pfSense Plus 26.07.2 AWS appliance with those prerequisites.
+Compatibility with other appliance versions remains unverified.
 
 ## 🧪 Example Usage
 

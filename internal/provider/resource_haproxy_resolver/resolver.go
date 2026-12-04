@@ -28,6 +28,7 @@ func New() resource.Resource { return &resolverResource{} }
 
 func (r *resolverResource) Metadata(_ context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
 	resp.TypeName = req.ProviderTypeName + "_haproxy_resolver"
+	resp.ResourceBehavior.MutableIdentity = true
 }
 
 func (r *resolverResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
@@ -156,17 +157,28 @@ func (r *resolverResource) Update(ctx context.Context, req resource.UpdateReques
 		resp.Diagnostics.AddError("Unable to update HAProxy resolver", err.Error())
 		return
 	}
-	if result.StatusCode() != http.StatusOK || result.JSON200 == nil {
+	if result.StatusCode() != http.StatusOK || result.JSON200 == nil || result.JSON200.Id == nil ||
+		strings.TrimSpace(*result.JSON200.Id) == "" {
 		resp.Diagnostics.AddError("Unable to update HAProxy resolver",
-			fmt.Sprintf("The API returned HTTP %d or invalid JSON.", result.StatusCode()))
+			fmt.Sprintf("The API returned HTTP %d or omitted the updated resolver ID.", result.StatusCode()))
 		return
 	}
 	resp.State = req.State
+	r.finishUpdate(ctx, data, *result.JSON200.Id, resp)
+}
+
+func (r *resolverResource) finishUpdate(
+	ctx context.Context, data resolverModel, id string, resp *resource.UpdateResponse,
+) {
+	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("id"), types.StringValue(id))...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
 	if err := r.apply(ctx); err != nil {
 		resp.Diagnostics.AddError("HAProxy resolver updated but apply failed", err.Error())
 		return
 	}
-	value, missing, err := r.get(ctx, prior.ID.ValueString())
+	value, missing, err := r.get(ctx, id)
 	if err != nil || missing {
 		resp.Diagnostics.AddError("Unable to verify HAProxy resolver", readError(err))
 		return

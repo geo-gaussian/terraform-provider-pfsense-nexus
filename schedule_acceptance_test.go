@@ -146,8 +146,15 @@ func TestTerraformScheduleAcceptanceMock(t *testing.T) {
 				w.WriteHeader(http.StatusBadRequest)
 				return
 			}
+			if req.Method == http.MethodPut && (value.Schedlabel == nil || *value.Schedlabel != "label-1") {
+				t.Error("schedule update omitted the API-assigned schedule label")
+				w.WriteHeader(http.StatusBadRequest)
+				return
+			}
 			id := "schedule-1"
 			value.Id = &id
+			label := "label-1"
+			value.Schedlabel = &label
 			current = &value
 			writeAcceptanceMock(t, w, api.PfsenseResult{Msg: "ok"})
 		case path == "/firewall/schedules/schedule-1" && req.Method == http.MethodDelete:

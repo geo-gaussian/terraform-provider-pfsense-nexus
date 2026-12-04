@@ -184,6 +184,14 @@ func collection(root map[string]any, responsePath []string, itemPath string) ([]
 	return result, nil
 }
 
+func preserveUnknownAttributes(plan, prior map[string]any) {
+	for name, value := range prior {
+		if _, planned := plan[name]; !planned {
+			plan[name] = value
+		}
+	}
+}
+
 func matchesAttributes(item, selector map[string]any, attributes []string) bool {
 	used := false
 	for _, name := range attributes {
