@@ -394,11 +394,12 @@ changes.
 
 ## 📦 Preparing a release
 
-The quality assurance CI workflow runs build, lint, and tests on pushes and pull
-requests. Preparing a signed **draft** GitHub release is a separate manual
-workflow; pushing a tag does not create a release. The release workflow reruns
-all three checks on the selected `main` commit before creating its tag and
-the draft. It does not publish the draft automatically. Before releasing:
+The quality assurance CI workflow runs build, lint, and tests on pushes to
+`main`, version-tag pushes, and pull requests targeting `main`. Preparing a
+signed **draft** GitHub release is a separate manual workflow; pushing a tag
+does not create a release. The release workflow reruns all three checks on the
+selected `main` commit before creating its tag and the draft. It does not
+publish the draft automatically. Before releasing:
 
 1. Register the GPG signing public key in the Terraform Registry. Configure
    the GitHub Actions secrets `GPG_PRIVATE_KEY` and `GPG_PASSPHRASE`; never commit
@@ -407,14 +408,15 @@ the draft. It does not publish the draft automatically. Before releasing:
    intended commit has passed checks. The workflow builds Linux, macOS, Windows,
    and FreeBSD packages for AMD64 and ARM64.
 3. Run **Prepare release** from the `main` branch in GitHub Actions, providing
-   a new version tag. After validation, the workflow checks `main` immediately
-   before creating the tag and never overwrites an existing tag. The check and
-   tag push are not atomic, so avoid merging while preparing a release. If a
-   later step fails, re-run the failed jobs in the same workflow run to reuse
-   its tag; a new run will reject it. If a draft already contains uploaded
-   assets, remove conflicting draft assets before retrying. Review the draft
-   release and its signed checksums before publishing it. Do not replace assets
-   of an already published release.
+   a new version tag beginning with `v`, such as `v1.2.3`. The workflow checks
+   `main` when selecting the commit and again immediately before creating the
+   tag. If it has changed, start a new run. The workflow never overwrites an
+   existing tag. The check and tag push are not atomic, so avoid merging while
+   preparing a release. If a later step fails after creating the tag, re-run
+   the failed jobs in the same workflow run to reuse it; a new run will reject
+   it. If a draft already contains uploaded assets, remove conflicting draft
+   assets before retrying. Review the draft release and its signed checksums
+   before publishing it. Do not replace assets of an already published release.
 4. Register the repository in the Terraform Registry, or let its webhook ingest
    later published releases. After ingestion, test `terraform init` in a fresh
    directory without development overrides.
@@ -422,3 +424,6 @@ the draft. It does not publish the draft automatically. Before releasing:
 The workflow embeds the tag version in the provider binary. Local builds report
 `dev`. Signing and publishing require repository and Registry permissions; the
 workflow alone does not configure those permissions or register the provider.
+The updated automatic-tagging release flow has local regression tests but has
+not yet been verified by dispatching it on GitHub Actions. See
+[DEVELOPMENT.md](DEVELOPMENT.md#-testing-release-automation) for those tests.

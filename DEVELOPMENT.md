@@ -466,5 +466,20 @@ upgrading. A push to `main` then starts the workflow; missing configuration
 causes a visible failure. Verify a successful live run, both normal and
 scheduled cleanup, and alarms before relying on automation. A local trial
 verified immediate appliance termination, scheduled relay termination, root
-volume deletion and SNS test-message delivery. The main-branch workflow's
-acceptance and immediate cleanup succeeded, but badge deployment failed.
+volume deletion and SNS test-message delivery.
+
+## 📦 Testing release automation
+
+The local release-script regression tests use temporary Git repositories and do
+not push tags to GitHub or create releases:
+
+```sh
+node --test scripts/check-automation.test.ts
+```
+
+They cover selection of the current `main` commit, tag creation, same-run
+retries, invalid input, conflicting tags, a changed `main`, and remote errors.
+These tests do not exercise GitHub Actions permissions, signing, GoReleaser
+uploads, or draft publication. The updated automatic-tagging workflow still
+requires an end-to-end GitHub Actions run after it reaches `main`; see
+[README.md](README.md#-preparing-a-release) for the release procedure.
