@@ -272,19 +272,38 @@ The following additional tests exercise the read-only data sources and the
 WireGuard ephemeral key-pair resource. They are included in the automated
 workflow. The `pfsense_firmware_info` data source is explicitly excluded from
 live acceptance because the AWS appliance reports that firmware information is
-unavailable for its hardware model. Four other failing data sources are
-temporarily excluded from the fixture, as described below.
+unavailable for its hardware model. The IPsec widget remains excluded because
+Nexus cannot decode its `connected.p1` data.
 
 ```sh
 TF_ACC=1 PFSENSE_ACC_DISPOSABLE=1 go test -count=1 -run '^TestAcc(DataSources|EphemeralKeyPair)$' -v .
 ```
 
 The ephemeral key-pair test passed on a disposable pfSense Plus 26.07.2 AWS
-instance. On the same trial, four other read-only data sources returned HTTP
-400: HAProxy was not running; interface statistics and UPnP configuration
-reported missing interfaces; and the IPsec widget reported an API-side JSON
-decoding error. These four cases are disabled in the live fixture until the
-appliance prerequisites or API behaviour are resolved.
+instance. A subsequent trial passed HAProxy resolver statistics, interface
+statistics and UPnP configuration after correcting the appliance prerequisites.
+The interface statistics fixture explicitly selects `wan`: reading without
+an explicit interface failed on the single-interface AWS appliance. The IPsec
+decoding error remains unresolved and requires Netgate assistance.
+
+Before running the data-source and discovery fixtures, install HAProxy,
+configure and start it with a global resolver, and set explicit UPnP interfaces
+while leaving UPnP and NAT-PMP disabled. The automated workflow does this through
+[the acceptance setup tool](tools/acceptance-setup/). With the acceptance
+credentials above and `PFSENSE_ACC_URL` set to an HTTPS loopback tunnel, run:
+
+```sh
+PFSENSE_ACC_DISPOSABLE=1 go run ./tools/acceptance-setup
+```
+
+The tool refuses an already enabled HAProxy service or existing resolvers.
+It installs the HAProxy package if absent, polls installation for up to ten
+minutes, and configures a test resolver using `localhost`. On the tested
+appliance, changing HAProxy global settings clears its resolver list, so setup
+sets global options first, then creates and verifies the resolver. It also
+confirms that UPnP and NAT-PMP remain disabled. Use only a fresh disposable
+appliance; setup deliberately changes its configuration and is not a recovery
+or general-purpose configuration tool.
 
 The WireGuard test refuses an appliance with existing tunnels or peers, changes
 the global settings, and creates a tunnel and peer with generated test keys. It
@@ -330,13 +349,14 @@ TF_ACC=1 PFSENSE_ACC_DISPOSABLE=1 go test -count=1 -run '^TestAccFirewallLimiter
 
 The discovery test queries the supported list resource types and checks the
 mDNS and WireGuard settings identities. On the live appliance, discovery failed
-because the HAProxy response omitted its resolver list and firewall rules
-contained duplicate identifiers. A subsequent trial confirmed that four
-non-read-only WAN rules shared an identifier. These failures remain unresolved;
-discovery deliberately reports them rather than assuming an omitted list is
-empty or merging ambiguous rule identities. The live fixture temporarily
-excludes HAProxy resolver and firewall rule discovery; the offline mock test
-still exercises all list resource types:
+because the HAProxy response before configuration omitted its resolver list and
+firewall rules contained duplicate identifiers. HAProxy discovery now passes
+with the setup tool's configured resolver. A subsequent trial confirmed that
+four non-read-only WAN rules shared an identifier; firewall rule discovery
+remains excluded pending Netgate assistance. Discovery still reports omitted
+lists and ambiguous identities rather than assuming an omitted list is empty
+or merging duplicate rule identities. The offline mock test exercises all list
+resource types:
 
 ```sh
 TF_ACC=1 PFSENSE_ACC_DISPOSABLE=1 go test -count=1 -run '^TestAccListResources$' -v ./internal/provider
@@ -359,20 +379,27 @@ A temporary GitHub Actions trial of the simplified manual workflow passed the
 remaining live tests and produced a separate coverage artefact. For JSON-based
 data sources, the test checks for valid, non-null JSON, not the contents of
 every response or behaviour across appliance configurations. The automatic
-`main` run passed acceptance and cleanup, but Pages deployment failed while
-looking up the uploaded artefact. The separate deployment job has not yet
-been verified.
+`main` run initially passed acceptance and cleanup but failed Pages artefact
+lookup. After separating badge preparation and deployment, a subsequent
+`main` run passed acceptance, cleanup and badge deployment.
 
 The appliance and relay have public addresses for outbound access, but their
 security groups expose no public inbound ports. The
 appliance accepts GUI and Nexus traffic only from the relay. The workflow
 enables Nexus and adds a
 relay-only WAN rule using GUI form automation, then runs the acceptance tests
-over an SSM tunnel. A rejected GUI login is retried twice, 45 seconds apart,
+over an SSM tunnel. Before testing, it runs the API-based setup tool to install
+and configure HAProxy and explicitly configure disabled UPnP. Package repository
+access is required; installation or configuration failures stop testing and
+still trigger teardown. A rejected GUI login is retried twice, 45 seconds apart,
 to allow the appliance to initialise its disposable password; other bootstrap
 errors fail immediately. This GUI bootstrap is not a documented Netgate API and may
 break when appliance versions change. It has passed local and temporary GitHub
-Actions trials. The disabled cases remain unresolved.
+Actions trials. A local disposable trial passed the complete selected live
+suite with the new prerequisites, including the three re-enabled data sources
+and HAProxy discovery. The updated setup step still needs a GitHub Actions run.
+The IPsec widget, firewall rule discovery and unsupported firmware remain
+excluded.
 
 The workflow attempts immediate instance destruction, including after failure.
 An independent AWS Lambda runs every 15 minutes and removes expired,

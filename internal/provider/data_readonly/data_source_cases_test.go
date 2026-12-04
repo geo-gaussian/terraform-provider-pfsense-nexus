@@ -15,6 +15,7 @@ type readDataSourceCase struct {
 	configured  map[string]tftypes.Value
 	status      int
 	body        string
+	bodyFile    string
 	contentType string
 	wantJSON    string
 	sensitive   bool

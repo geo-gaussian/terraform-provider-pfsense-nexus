@@ -9,6 +9,9 @@ it manually before retrying. Terraform refresh does not retry the apply.
 !> This resource has only been tested against mock servers. Appliance
 behaviour and compatibility remain unverified.
 
+Discovery of a configured resolver passed on a disposable pfSense Plus 26.07.2
+AWS appliance. This does not verify the resource's complete Terraform lifecycle.
+
 ## 🧪 Example Usage
 
 ```terraform

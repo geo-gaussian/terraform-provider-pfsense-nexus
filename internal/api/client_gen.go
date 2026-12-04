@@ -1655,6 +1655,148 @@ type HaproxyApplyResult struct {
 	Result *string `json:"result,omitempty"`
 }
 
+// HaproxyGlobal defines model for HaproxyGlobal.
+type HaproxyGlobal struct {
+	// Advanced (Advanced) Custom Global Configuration
+	//
+	// Base64-encoded raw HAProxy configuration appended to the global section.
+	// Use with caution - invalid entries may prevent HAProxy from starting.
+	Advanced *string `json:"advanced,omitempty"`
+
+	// Carpdev (Tuning) CARP Device IP
+	//
+	// IP address of the CARP device to monitor. HAProxy will only run when the
+	// CARP interface is in MASTER state.
+	Carpdev *string `json:"carpdev,omitempty"`
+
+	// EmailFrom (Email) Email From Address
+	//
+	// Sender email address for alert notifications.
+	EmailFrom *string `json:"email_from,omitempty"`
+
+	// EmailLevel (Email) Email Alert Level (emerg, alert, crit, err, warning, notice, info, debug)
+	//
+	// Minimum severity level for email notifications.
+	EmailLevel *string `json:"email_level,omitempty"`
+
+	// EmailMyhostname (Email) Email Hostname
+	//
+	// Hostname used in SMTP HELO/EHLO when sending email alerts.
+	EmailMyhostname *string `json:"email_myhostname,omitempty"`
+
+	// EmailTo (Email) Email To Address
+	//
+	// Recipient email address for alert notifications.
+	EmailTo *string `json:"email_to,omitempty"`
+
+	// Enable (General Settings) Enable HAProxy
+	//
+	// Master switch to enable/disable the HAProxy service.
+	Enable *bool `json:"enable,omitempty"`
+
+	// Enablesync (General Settings) CARP XMLRpc Sync
+	//
+	// Enable XMLRPC configuration synchronization for CARP failover.
+	Enablesync *bool `json:"enablesync,omitempty"`
+
+	// HardStopAfter (General Settings) Hard Stop After
+	//
+	// Maximum time to wait for all connections to close during a soft stop,
+	// after which the process is killed. Format: time with suffix (e.g. 30s, 5m).
+	HardStopAfter *string `json:"hard_stop_after,omitempty"`
+
+	// LocalstatsRefreshtime (Stats Settings) Internal Stats Refresh Time
+	//
+	// Refresh interval in seconds for the internal statistics page.
+	LocalstatsRefreshtime *string `json:"localstats_refreshtime,omitempty"`
+
+	// LocalstatsSticktableRefreshtime (Stats Settings) Stick Table Refresh Time
+	//
+	// Refresh interval in seconds for stick-table statistics.
+	LocalstatsSticktableRefreshtime *string `json:"localstats_sticktable_refreshtime,omitempty"`
+
+	// Localstatsport (Stats Settings) Internal Stats Port
+	//
+	// Port for the internal statistics socket. Used for local stats page access.
+	Localstatsport *string `json:"localstatsport,omitempty"`
+
+	// LogSendHostname (Logging) Log Hostname
+	//
+	// Hostname to use in syslog messages. If set, this value appears in the
+	// syslog header instead of the system hostname.
+	LogSendHostname *string `json:"log_send_hostname,omitempty"`
+
+	// Logfacility (Logging) Syslog Facility (local0, local1, local2, local3, local4, local5, local6, local7, kern, user, mail, daemon, auth)
+	//
+	// Syslog facility to use for HAProxy log messages.
+	// (Default: local0)
+	Logfacility *string `json:"logfacility,omitempty"`
+
+	// Loglevel (Logging) Log Level (emerg, alert, crit, err, warning, notice, info, debug)
+	//
+	// Minimum log level for messages to be sent to syslog.
+	// (Default: info)
+	Loglevel *string `json:"loglevel,omitempty"`
+
+	// Maxconn (General Settings) Maximum Connections
+	//
+	// Maximum per-process number of concurrent connections.
+	// (Default: uses HAProxy compiled default)
+	Maxconn *string `json:"maxconn,omitempty"`
+
+	// Nbthread (General Settings) Number of Threads
+	//
+	// Number of threads to use. Each thread handles connections independently.
+	// (Default: 1)
+	Nbthread *string `json:"nbthread,omitempty"`
+
+	// Remotesyslog (Logging) Remote Syslog Host
+	//
+	// IP address or hostname of a remote syslog server. HAProxy sends logs via UDP.
+	Remotesyslog *string `json:"remotesyslog,omitempty"`
+
+	// ResolverHoldvalid (DNS) Resolver Hold Valid
+	//
+	// Duration to keep a valid DNS result in cache. Format: time with suffix (e.g. 10s).
+	// (Default: 10s)
+	ResolverHoldvalid *string `json:"resolver_holdvalid,omitempty"`
+
+	// ResolverRetries (DNS) Resolver Retries
+	//
+	// Number of DNS resolution retry attempts before giving up.
+	// (Default: 3)
+	ResolverRetries *string `json:"resolver_retries,omitempty"`
+
+	// ResolverTimeoutretry (DNS) Resolver Timeout Retry
+	//
+	// Timeout between DNS resolution retries. Format: time with suffix (e.g. 1s).
+	// (Default: 1s)
+	ResolverTimeoutretry *string `json:"resolver_timeoutretry,omitempty"`
+
+	// Sslcompatibilitymode (SSL) SSL Compatibility Mode (auto, modern, intermediate, old)
+	//
+	// Predefined SSL cipher suite and protocol settings.
+	// - auto: Use HAProxy defaults
+	// - modern: TLS 1.3 only, strongest ciphers
+	// - intermediate: TLS 1.2+, broad compatibility
+	// - old: TLS 1.0+, maximum compatibility (not recommended)
+	Sslcompatibilitymode *string `json:"sslcompatibilitymode,omitempty"`
+
+	// Ssldefaultdhparam (SSL) SSL Default DH Parameter Size
+	//
+	// Size of the Diffie-Hellman parameters for DHE key exchanges.
+	// (Default: 2048)
+	Ssldefaultdhparam *string `json:"ssldefaultdhparam,omitempty"`
+
+	// TerminateOnReload (General Settings) Terminate on Reload
+	//
+	// Force termination of old process on reload instead of graceful stop.
+	TerminateOnReload *bool `json:"terminate_on_reload,omitempty"`
+
+	// Version (readonly) HAProxy version
+	Version *string `json:"version,omitempty"`
+}
+
 // HaproxyResolver defines model for HaproxyResolver.
 type HaproxyResolver struct {
 	// Id (readonly) ID assigned to this entry
@@ -1777,6 +1919,23 @@ type InsertFilterSeparator struct {
 	Color *string `json:"color,omitempty"`
 	Rule  *string `json:"rule,omitempty"`
 	Text  *string `json:"text,omitempty"`
+}
+
+// InstallPackageOpt defines model for InstallPackageOpt.
+type InstallPackageOpt struct {
+	Name    *string `json:"name,omitempty"`
+	Version *string `json:"version,omitempty"`
+}
+
+// InstallPackagesOpt defines model for InstallPackagesOpt.
+type InstallPackagesOpt struct {
+	Packages *[]InstallPackageOpt `json:"packages,omitempty"`
+}
+
+// InstallPackagesResponse Current progress of package (re)installation. A transaction ID can be used to resume querying of status.
+type InstallPackagesResponse struct {
+	Progress    *[]PackageInstallProgress `json:"progress,omitempty"`
+	Transaction *string                   `json:"transaction,omitempty"`
 }
 
 // InterfaceAssignedName defines model for InterfaceAssignedName.
@@ -2958,12 +3117,51 @@ type PFlowOptions struct {
 	Enable  *bool `json:"enable,omitempty"`
 }
 
+// Package defines model for Package.
+type Package struct {
+	AvailableVersion *string              `json:"available_version,omitempty"`
+	Category         *string              `json:"category,omitempty"`
+	ConfigFile       *string              `json:"config_file,omitempty"`
+	Dependencies     *[]PackageDependency `json:"dependencies,omitempty"`
+	Descr            *string              `json:"descr,omitempty"`
+	IncludeFile      *string              `json:"include_file,omitempty"`
+	InfoLink         *string              `json:"info_link,omitempty"`
+	InstalledVersion *string              `json:"installed_version,omitempty"`
+	InternalName     *string              `json:"internal_name,omitempty"`
+	Name             *string              `json:"name,omitempty"`
+	UpdateAvailable  *bool                `json:"update_available,omitempty"`
+	Version          *string              `json:"version,omitempty"`
+}
+
+// PackageDependency defines model for PackageDependency.
+type PackageDependency struct {
+	Name    *string `json:"name,omitempty"`
+	Origin  *string `json:"origin,omitempty"`
+	Url     *string `json:"url,omitempty"`
+	Version *string `json:"version,omitempty"`
+}
+
+// PackageInstallProgress defines model for PackageInstallProgress.
+type PackageInstallProgress struct {
+	Action   *string   `json:"action,omitempty"`
+	Error    *string   `json:"error,omitempty"`
+	Messages *[]string `json:"messages,omitempty"`
+	Name     *string   `json:"name,omitempty"`
+	Percent  *int      `json:"percent,omitempty"`
+	Version  *string   `json:"version,omitempty"`
+}
+
 // PackageStatus defines model for PackageStatus.
 type PackageStatus struct {
 	Descr   *string `json:"descr,omitempty"`
 	Enabled *bool   `json:"enabled,omitempty"`
 	Name    *string `json:"name,omitempty"`
 	Version *string `json:"version,omitempty"`
+}
+
+// Packages defines model for Packages.
+type Packages struct {
+	Packages *[]Package `json:"packages,omitempty"`
 }
 
 // PfsenseResult defines model for PfsenseResult.
@@ -3140,6 +3338,11 @@ type ServicesStatusList struct {
 type ServicesUPnPConfig struct {
 	Config     *UPnPConfig `json:"config,omitempty"`
 	Interfaces *[]string   `json:"interfaces,omitempty"`
+}
+
+// ServicesUPnPConfigReq defines model for ServicesUPnPConfigReq.
+type ServicesUPnPConfigReq struct {
+	Config *UPnPConfig `json:"config,omitempty"`
 }
 
 // SimpleInterface defines model for SimpleInterface.
@@ -3565,6 +3768,27 @@ type BrowseMDNSParams struct {
 	Service *string `form:"service,omitempty" json:"service,omitempty"`
 }
 
+// InstallPackagesParams defines parameters for InstallPackages.
+type InstallPackagesParams struct {
+	Chunked *bool `form:"chunked,omitempty" json:"chunked,omitempty"`
+}
+
+// GetInstalledPackagesParams defines parameters for GetInstalledPackages.
+type GetInstalledPackagesParams struct {
+	RemoteCheck *bool `form:"remote_check,omitempty" json:"remote_check,omitempty"`
+}
+
+// GetInstallProgressParams defines parameters for GetInstallProgress.
+type GetInstallProgressParams struct {
+	Chunked *bool `form:"chunked,omitempty" json:"chunked,omitempty"`
+}
+
+// GetIfStatsParams defines parameters for GetIfStats.
+type GetIfStatsParams struct {
+	// If Assigned interface name. When omitted, the appliance selects its default interface.
+	If *string `form:"if,omitempty" json:"if,omitempty"`
+}
+
 // FirewallAddAliasJSONRequestBody defines body for FirewallAddAlias for application/json ContentType.
 type FirewallAddAliasJSONRequestBody = FWAliasReq
 
@@ -3709,6 +3933,9 @@ type LoginJSONRequestBody = LoginCredentials
 // RefreshAccessTokenJSONRequestBody defines body for RefreshAccessToken for application/json ContentType.
 type RefreshAccessTokenJSONRequestBody = RefreshTokenParam
 
+// SetHaproxyGlobalJSONRequestBody defines body for SetHaproxyGlobal for application/json ContentType.
+type SetHaproxyGlobalJSONRequestBody = HaproxyGlobal
+
 // CreateHaproxyResolverJSONRequestBody defines body for CreateHaproxyResolver for application/json ContentType.
 type CreateHaproxyResolverJSONRequestBody = HaproxyResolver
 
@@ -3717,6 +3944,12 @@ type UpdateHaproxyResolverJSONRequestBody = HaproxyResolver
 
 // SetMDNSConfigJSONRequestBody defines body for SetMDNSConfig for application/json ContentType.
 type SetMDNSConfigJSONRequestBody = MDNSConfig
+
+// SetUPnPJSONRequestBody defines body for SetUPnP for application/json ContentType.
+type SetUPnPJSONRequestBody = ServicesUPnPConfigReq
+
+// InstallPackagesJSONRequestBody defines body for InstallPackages for application/json ContentType.
+type InstallPackagesJSONRequestBody = InstallPackagesOpt
 
 // SetWireGuardPeerJSONRequestBody defines body for SetWireGuardPeer for application/json ContentType.
 type SetWireGuardPeerJSONRequestBody = WGPeer
@@ -4701,6 +4934,25 @@ type ClientInterface interface {
 	// Corresponds with POST /ports/haproxy/apply (the `ApplyHaproxyConfig` operationId).
 	ApplyHaproxyConfig(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetHaproxyGlobal Get HAProxy global settings
+	//
+	// Corresponds with GET /ports/haproxy/global (the `GetHaproxyGlobal` operationId).
+	GetHaproxyGlobal(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetHaproxyGlobalWithBody Update HAProxy global settings
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /ports/haproxy/global (the `SetHaproxyGlobal` operationId).
+	SetHaproxyGlobalWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetHaproxyGlobal Update HAProxy global settings
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /ports/haproxy/global (the `SetHaproxyGlobal` operationId).
+	SetHaproxyGlobal(ctx context.Context, body SetHaproxyGlobalJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetHaproxyResolvers Get HAProxy DNS resolvers
 	//
 	// Corresponds with GET /ports/haproxy/resolvers (the `GetHaproxyResolvers` operationId).
@@ -4853,6 +5105,20 @@ type ClientInterface interface {
 	// Corresponds with GET /services/upnp (the `GetUPnP` operationId).
 	GetUPnP(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// SetUPnPWithBody Set UPnP config
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /services/upnp (the `SetUPnP` operationId).
+	SetUPnPWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetUPnP Set UPnP config
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /services/upnp (the `SetUPnP` operationId).
+	SetUPnP(ctx context.Context, body SetUPnPJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetUPnPStatus Get a list of active UPnP mappings
 	//
 	// Corresponds with GET /services/upnp/status (the `GetUPnPStatus` operationId).
@@ -4928,6 +5194,34 @@ type ClientInterface interface {
 	// Corresponds with GET /system/monitoring/datasets (the `GetMonitoringDatasets` operationId).
 	GetMonitoringDatasets(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// InstallPackagesWithBody Install package(s)
+	//
+	// Install specified list of packages. If chunked=true, then the progress of the installation is returned as chunks.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /system/package/install (the `InstallPackages` operationId).
+	InstallPackagesWithBody(ctx context.Context, params *InstallPackagesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// InstallPackages Install package(s)
+	//
+	// Install specified list of packages. If chunked=true, then the progress of the installation is returned as chunks.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /system/package/install (the `InstallPackages` operationId).
+	InstallPackages(ctx context.Context, params *InstallPackagesParams, body InstallPackagesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetInstalledPackages Get list of installed packages
+	//
+	// Corresponds with GET /system/package/installed (the `GetInstalledPackages` operationId).
+	GetInstalledPackages(ctx context.Context, params *GetInstalledPackagesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetInstallProgress Get install/reinstall/delete progress. If chunked=true, then the progress of the installation is returned as chunks.
+	//
+	// Corresponds with GET /system/package/progress (the `GetInstallProgress` operationId).
+	GetInstallProgress(ctx context.Context, params *GetInstallProgressParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetQueueStats Get stats of traffic shaping queues
 	//
 	// Corresponds with GET /system/queue/stats (the `GetQueueStats` operationId).
@@ -4951,7 +5245,7 @@ type ClientInterface interface {
 	// GetIfStats Get network interface stats
 	//
 	// Corresponds with GET /system/status/ifstats (the `GetIfStats` operationId).
-	GetIfStats(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+	GetIfStats(ctx context.Context, params *GetIfStatsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetInterfacesWidgets Get Interfaces widget
 	//
@@ -7348,6 +7642,55 @@ func (c *Client) ApplyHaproxyConfig(ctx context.Context, reqEditors ...RequestEd
 	return c.Client.Do(req)
 }
 
+// GetHaproxyGlobal Get HAProxy global settings
+//
+// Corresponds with GET /ports/haproxy/global (the `GetHaproxyGlobal` operationId).
+func (c *Client) GetHaproxyGlobal(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetHaproxyGlobalRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetHaproxyGlobalWithBody Update HAProxy global settings
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /ports/haproxy/global (the `SetHaproxyGlobal` operationId).
+func (c *Client) SetHaproxyGlobalWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetHaproxyGlobalRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetHaproxyGlobal Update HAProxy global settings
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /ports/haproxy/global (the `SetHaproxyGlobal` operationId).
+func (c *Client) SetHaproxyGlobal(ctx context.Context, body SetHaproxyGlobalJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetHaproxyGlobalRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GetHaproxyResolvers Get HAProxy DNS resolvers
 //
 // Corresponds with GET /ports/haproxy/resolvers (the `GetHaproxyResolvers` operationId).
@@ -7780,6 +8123,40 @@ func (c *Client) GetUPnP(ctx context.Context, reqEditors ...RequestEditorFn) (*h
 	return c.Client.Do(req)
 }
 
+// SetUPnPWithBody Set UPnP config
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /services/upnp (the `SetUPnP` operationId).
+func (c *Client) SetUPnPWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetUPnPRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetUPnP Set UPnP config
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /services/upnp (the `SetUPnP` operationId).
+func (c *Client) SetUPnP(ctx context.Context, body SetUPnPJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetUPnPRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GetUPnPStatus Get a list of active UPnP mappings
 //
 // Corresponds with GET /services/upnp/status (the `GetUPnPStatus` operationId).
@@ -7995,6 +8372,74 @@ func (c *Client) GetMonitoringDatasets(ctx context.Context, reqEditors ...Reques
 	return c.Client.Do(req)
 }
 
+// InstallPackagesWithBody Install package(s)
+//
+// Install specified list of packages. If chunked=true, then the progress of the installation is returned as chunks.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /system/package/install (the `InstallPackages` operationId).
+func (c *Client) InstallPackagesWithBody(ctx context.Context, params *InstallPackagesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewInstallPackagesRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// InstallPackages Install package(s)
+//
+// Install specified list of packages. If chunked=true, then the progress of the installation is returned as chunks.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /system/package/install (the `InstallPackages` operationId).
+func (c *Client) InstallPackages(ctx context.Context, params *InstallPackagesParams, body InstallPackagesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewInstallPackagesRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetInstalledPackages Get list of installed packages
+//
+// Corresponds with GET /system/package/installed (the `GetInstalledPackages` operationId).
+func (c *Client) GetInstalledPackages(ctx context.Context, params *GetInstalledPackagesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetInstalledPackagesRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetInstallProgress Get install/reinstall/delete progress. If chunked=true, then the progress of the installation is returned as chunks.
+//
+// Corresponds with GET /system/package/progress (the `GetInstallProgress` operationId).
+func (c *Client) GetInstallProgress(ctx context.Context, params *GetInstallProgressParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetInstallProgressRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GetQueueStats Get stats of traffic shaping queues
 //
 // Corresponds with GET /system/queue/stats (the `GetQueueStats` operationId).
@@ -8058,8 +8503,8 @@ func (c *Client) GetStatus(ctx context.Context, reqEditors ...RequestEditorFn) (
 // GetIfStats Get network interface stats
 //
 // Corresponds with GET /system/status/ifstats (the `GetIfStats` operationId).
-func (c *Client) GetIfStats(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetIfStatsRequest(c.Server)
+func (c *Client) GetIfStats(ctx context.Context, params *GetIfStatsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetIfStatsRequest(c.Server, params)
 	if err != nil {
 		return nil, err
 	}
@@ -11876,6 +12321,73 @@ func NewApplyHaproxyConfigRequest(server string) (*http.Request, error) {
 	return req, nil
 }
 
+// NewGetHaproxyGlobalRequest constructs an http.Request for the GetHaproxyGlobal method
+func NewGetHaproxyGlobalRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/ports/haproxy/global")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSetHaproxyGlobalRequest calls the generic SetHaproxyGlobal builder with application/json body
+func NewSetHaproxyGlobalRequest(server string, body SetHaproxyGlobalJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSetHaproxyGlobalRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewSetHaproxyGlobalRequestWithBody constructs an http.Request for the SetHaproxyGlobal method, with any body, and a specified content type
+func NewSetHaproxyGlobalRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/ports/haproxy/global")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewGetHaproxyResolversRequest constructs an http.Request for the GetHaproxyResolvers method
 func NewGetHaproxyResolversRequest(server string) (*http.Request, error) {
 	var err error
@@ -12631,6 +13143,46 @@ func NewGetUPnPRequest(server string) (*http.Request, error) {
 	return req, nil
 }
 
+// NewSetUPnPRequest calls the generic SetUPnP builder with application/json body
+func NewSetUPnPRequest(server string, body SetUPnPJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSetUPnPRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewSetUPnPRequestWithBody constructs an http.Request for the SetUPnP method, with any body, and a specified content type
+func NewSetUPnPRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/services/upnp")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewGetUPnPStatusRequest constructs an http.Request for the GetUPnPStatus method
 func NewGetUPnPStatusRequest(server string) (*http.Request, error) {
 	var err error
@@ -13009,6 +13561,181 @@ func NewGetMonitoringDatasetsRequest(server string) (*http.Request, error) {
 	return req, nil
 }
 
+// NewInstallPackagesRequest calls the generic InstallPackages builder with application/json body
+func NewInstallPackagesRequest(server string, params *InstallPackagesParams, body InstallPackagesJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewInstallPackagesRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewInstallPackagesRequestWithBody constructs an http.Request for the InstallPackages method, with any body, and a specified content type
+func NewInstallPackagesRequestWithBody(server string, params *InstallPackagesParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/system/package/install")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Chunked != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "chunked", *params.Chunked, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGetInstalledPackagesRequest constructs an http.Request for the GetInstalledPackages method
+func NewGetInstalledPackagesRequest(server string, params *GetInstalledPackagesParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/system/package/installed")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.RemoteCheck != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "remote_check", *params.RemoteCheck, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetInstallProgressRequest constructs an http.Request for the GetInstallProgress method
+func NewGetInstallProgressRequest(server string, params *GetInstallProgressParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/system/package/progress")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Chunked != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "chunked", *params.Chunked, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewGetQueueStatsRequest constructs an http.Request for the GetQueueStats method
 func NewGetQueueStatsRequest(server string) (*http.Request, error) {
 	var err error
@@ -13118,7 +13845,7 @@ func NewGetStatusRequest(server string) (*http.Request, error) {
 }
 
 // NewGetIfStatsRequest constructs an http.Request for the GetIfStats method
-func NewGetIfStatsRequest(server string) (*http.Request, error) {
+func NewGetIfStatsRequest(server string, params *GetIfStatsParams) (*http.Request, error) {
 	var err error
 
 	serverURL, err := url.Parse(server)
@@ -13134,6 +13861,33 @@ func NewGetIfStatsRequest(server string) (*http.Request, error) {
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.If != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "if", *params.If, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -14671,6 +15425,27 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /ports/haproxy/apply (the `ApplyHaproxyConfig` operationId).
 	ApplyHaproxyConfigWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ApplyHaproxyConfigAPIResponse, error)
 
+	// GetHaproxyGlobalWithResponse Get HAProxy global settings
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /ports/haproxy/global (the `GetHaproxyGlobal` operationId).
+	GetHaproxyGlobalWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetHaproxyGlobalAPIResponse, error)
+
+	// SetHaproxyGlobalWithBodyWithResponse Update HAProxy global settings
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /ports/haproxy/global (the `SetHaproxyGlobal` operationId).
+	SetHaproxyGlobalWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetHaproxyGlobalAPIResponse, error)
+
+	// SetHaproxyGlobalWithResponse Update HAProxy global settings
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /ports/haproxy/global (the `SetHaproxyGlobal` operationId).
+	SetHaproxyGlobalWithResponse(ctx context.Context, body SetHaproxyGlobalJSONRequestBody, reqEditors ...RequestEditorFn) (*SetHaproxyGlobalAPIResponse, error)
+
 	// GetHaproxyResolversWithResponse Get HAProxy DNS resolvers
 	//
 	// Returns a wrapper object for the known response body format(s).
@@ -14867,6 +15642,20 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /services/upnp (the `GetUPnP` operationId).
 	GetUPnPWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetUPnPAPIResponse, error)
 
+	// SetUPnPWithBodyWithResponse Set UPnP config
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /services/upnp (the `SetUPnP` operationId).
+	SetUPnPWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetUPnPAPIResponse, error)
+
+	// SetUPnPWithResponse Set UPnP config
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /services/upnp (the `SetUPnP` operationId).
+	SetUPnPWithResponse(ctx context.Context, body SetUPnPJSONRequestBody, reqEditors ...RequestEditorFn) (*SetUPnPAPIResponse, error)
+
 	// GetUPnPStatusWithResponse Get a list of active UPnP mappings
 	//
 	// Returns a wrapper object for the known response body format(s).
@@ -14970,6 +15759,38 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /system/monitoring/datasets (the `GetMonitoringDatasets` operationId).
 	GetMonitoringDatasetsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetMonitoringDatasetsAPIResponse, error)
 
+	// InstallPackagesWithBodyWithResponse Install package(s)
+	//
+	// Install specified list of packages. If chunked=true, then the progress of the installation is returned as chunks.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /system/package/install (the `InstallPackages` operationId).
+	InstallPackagesWithBodyWithResponse(ctx context.Context, params *InstallPackagesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*InstallPackagesAPIResponse, error)
+
+	// InstallPackagesWithResponse Install package(s)
+	//
+	// Install specified list of packages. If chunked=true, then the progress of the installation is returned as chunks.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /system/package/install (the `InstallPackages` operationId).
+	InstallPackagesWithResponse(ctx context.Context, params *InstallPackagesParams, body InstallPackagesJSONRequestBody, reqEditors ...RequestEditorFn) (*InstallPackagesAPIResponse, error)
+
+	// GetInstalledPackagesWithResponse Get list of installed packages
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /system/package/installed (the `GetInstalledPackages` operationId).
+	GetInstalledPackagesWithResponse(ctx context.Context, params *GetInstalledPackagesParams, reqEditors ...RequestEditorFn) (*GetInstalledPackagesAPIResponse, error)
+
+	// GetInstallProgressWithResponse Get install/reinstall/delete progress. If chunked=true, then the progress of the installation is returned as chunks.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /system/package/progress (the `GetInstallProgress` operationId).
+	GetInstallProgressWithResponse(ctx context.Context, params *GetInstallProgressParams, reqEditors ...RequestEditorFn) (*GetInstallProgressAPIResponse, error)
+
 	// GetQueueStatsWithResponse Get stats of traffic shaping queues
 	//
 	// Returns a wrapper object for the known response body format(s).
@@ -15003,7 +15824,7 @@ type ClientWithResponsesInterface interface {
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /system/status/ifstats (the `GetIfStats` operationId).
-	GetIfStatsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetIfStatsAPIResponse, error)
+	GetIfStatsWithResponse(ctx context.Context, params *GetIfStatsParams, reqEditors ...RequestEditorFn) (*GetIfStatsAPIResponse, error)
 
 	// GetInterfacesWidgetsWithResponse Get Interfaces widget
 	//
@@ -19466,6 +20287,102 @@ func (r ApplyHaproxyConfigAPIResponse) ContentType() string {
 	return ""
 }
 
+type GetHaproxyGlobalAPIResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *HaproxyGlobal
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetHaproxyGlobalAPIResponse) GetJSON200() *HaproxyGlobal {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetHaproxyGlobalAPIResponse) GetJSON400() *Error {
+	return r.JSON400
+}
+
+// GetBody returns the raw response body bytes
+func (r GetHaproxyGlobalAPIResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetHaproxyGlobalAPIResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetHaproxyGlobalAPIResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetHaproxyGlobalAPIResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SetHaproxyGlobalAPIResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *HaproxyGlobal
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SetHaproxyGlobalAPIResponse) GetJSON200() *HaproxyGlobal {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r SetHaproxyGlobalAPIResponse) GetJSON400() *Error {
+	return r.JSON400
+}
+
+// GetBody returns the raw response body bytes
+func (r SetHaproxyGlobalAPIResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SetHaproxyGlobalAPIResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SetHaproxyGlobalAPIResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SetHaproxyGlobalAPIResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GetHaproxyResolversAPIResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -20666,6 +21583,54 @@ func (r GetUPnPAPIResponse) ContentType() string {
 	return ""
 }
 
+type SetUPnPAPIResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *Result
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SetUPnPAPIResponse) GetJSON200() *Result {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r SetUPnPAPIResponse) GetJSON400() *Error {
+	return r.JSON400
+}
+
+// GetBody returns the raw response body bytes
+func (r SetUPnPAPIResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SetUPnPAPIResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SetUPnPAPIResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SetUPnPAPIResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GetUPnPStatusAPIResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -21332,6 +22297,150 @@ func (r GetMonitoringDatasetsAPIResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetMonitoringDatasetsAPIResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type InstallPackagesAPIResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *InstallPackagesResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r InstallPackagesAPIResponse) GetJSON200() *InstallPackagesResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r InstallPackagesAPIResponse) GetJSON400() *Error {
+	return r.JSON400
+}
+
+// GetBody returns the raw response body bytes
+func (r InstallPackagesAPIResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r InstallPackagesAPIResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r InstallPackagesAPIResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r InstallPackagesAPIResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetInstalledPackagesAPIResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *Packages
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetInstalledPackagesAPIResponse) GetJSON200() *Packages {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetInstalledPackagesAPIResponse) GetJSON400() *Error {
+	return r.JSON400
+}
+
+// GetBody returns the raw response body bytes
+func (r GetInstalledPackagesAPIResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetInstalledPackagesAPIResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetInstalledPackagesAPIResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetInstalledPackagesAPIResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetInstallProgressAPIResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *InstallPackagesResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetInstallProgressAPIResponse) GetJSON200() *InstallPackagesResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetInstallProgressAPIResponse) GetJSON400() *Error {
+	return r.JSON400
+}
+
+// GetBody returns the raw response body bytes
+func (r GetInstallProgressAPIResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetInstallProgressAPIResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetInstallProgressAPIResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetInstallProgressAPIResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -24104,6 +25213,45 @@ func (c *ClientWithResponses) ApplyHaproxyConfigWithResponse(ctx context.Context
 	return ParseApplyHaproxyConfigAPIResponse(rsp)
 }
 
+// GetHaproxyGlobalWithResponse Get HAProxy global settings
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /ports/haproxy/global (the `GetHaproxyGlobal` operationId).
+func (c *ClientWithResponses) GetHaproxyGlobalWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetHaproxyGlobalAPIResponse, error) {
+	rsp, err := c.GetHaproxyGlobal(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetHaproxyGlobalAPIResponse(rsp)
+}
+
+// SetHaproxyGlobalWithBodyWithResponse Update HAProxy global settings
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /ports/haproxy/global (the `SetHaproxyGlobal` operationId).
+func (c *ClientWithResponses) SetHaproxyGlobalWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetHaproxyGlobalAPIResponse, error) {
+	rsp, err := c.SetHaproxyGlobalWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetHaproxyGlobalAPIResponse(rsp)
+}
+
+// SetHaproxyGlobalWithResponse Update HAProxy global settings
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /ports/haproxy/global (the `SetHaproxyGlobal` operationId).
+func (c *ClientWithResponses) SetHaproxyGlobalWithResponse(ctx context.Context, body SetHaproxyGlobalJSONRequestBody, reqEditors ...RequestEditorFn) (*SetHaproxyGlobalAPIResponse, error) {
+	rsp, err := c.SetHaproxyGlobal(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetHaproxyGlobalAPIResponse(rsp)
+}
+
 // GetHaproxyResolversWithResponse Get HAProxy DNS resolvers
 //
 // Returns a wrapper object for the known response body format(s).
@@ -24468,6 +25616,32 @@ func (c *ClientWithResponses) GetUPnPWithResponse(ctx context.Context, reqEditor
 	return ParseGetUPnPAPIResponse(rsp)
 }
 
+// SetUPnPWithBodyWithResponse Set UPnP config
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /services/upnp (the `SetUPnP` operationId).
+func (c *ClientWithResponses) SetUPnPWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetUPnPAPIResponse, error) {
+	rsp, err := c.SetUPnPWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetUPnPAPIResponse(rsp)
+}
+
+// SetUPnPWithResponse Set UPnP config
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /services/upnp (the `SetUPnP` operationId).
+func (c *ClientWithResponses) SetUPnPWithResponse(ctx context.Context, body SetUPnPJSONRequestBody, reqEditors ...RequestEditorFn) (*SetUPnPAPIResponse, error) {
+	rsp, err := c.SetUPnP(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetUPnPAPIResponse(rsp)
+}
+
 // GetUPnPStatusWithResponse Get a list of active UPnP mappings
 //
 // Returns a wrapper object for the known response body format(s).
@@ -24655,6 +25829,62 @@ func (c *ClientWithResponses) GetMonitoringDatasetsWithResponse(ctx context.Cont
 	return ParseGetMonitoringDatasetsAPIResponse(rsp)
 }
 
+// InstallPackagesWithBodyWithResponse Install package(s)
+//
+// Install specified list of packages. If chunked=true, then the progress of the installation is returned as chunks.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /system/package/install (the `InstallPackages` operationId).
+func (c *ClientWithResponses) InstallPackagesWithBodyWithResponse(ctx context.Context, params *InstallPackagesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*InstallPackagesAPIResponse, error) {
+	rsp, err := c.InstallPackagesWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseInstallPackagesAPIResponse(rsp)
+}
+
+// InstallPackagesWithResponse Install package(s)
+//
+// Install specified list of packages. If chunked=true, then the progress of the installation is returned as chunks.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /system/package/install (the `InstallPackages` operationId).
+func (c *ClientWithResponses) InstallPackagesWithResponse(ctx context.Context, params *InstallPackagesParams, body InstallPackagesJSONRequestBody, reqEditors ...RequestEditorFn) (*InstallPackagesAPIResponse, error) {
+	rsp, err := c.InstallPackages(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseInstallPackagesAPIResponse(rsp)
+}
+
+// GetInstalledPackagesWithResponse Get list of installed packages
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /system/package/installed (the `GetInstalledPackages` operationId).
+func (c *ClientWithResponses) GetInstalledPackagesWithResponse(ctx context.Context, params *GetInstalledPackagesParams, reqEditors ...RequestEditorFn) (*GetInstalledPackagesAPIResponse, error) {
+	rsp, err := c.GetInstalledPackages(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetInstalledPackagesAPIResponse(rsp)
+}
+
+// GetInstallProgressWithResponse Get install/reinstall/delete progress. If chunked=true, then the progress of the installation is returned as chunks.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /system/package/progress (the `GetInstallProgress` operationId).
+func (c *ClientWithResponses) GetInstallProgressWithResponse(ctx context.Context, params *GetInstallProgressParams, reqEditors ...RequestEditorFn) (*GetInstallProgressAPIResponse, error) {
+	rsp, err := c.GetInstallProgress(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetInstallProgressAPIResponse(rsp)
+}
+
 // GetQueueStatsWithResponse Get stats of traffic shaping queues
 //
 // Returns a wrapper object for the known response body format(s).
@@ -24712,8 +25942,8 @@ func (c *ClientWithResponses) GetStatusWithResponse(ctx context.Context, reqEdit
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /system/status/ifstats (the `GetIfStats` operationId).
-func (c *ClientWithResponses) GetIfStatsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetIfStatsAPIResponse, error) {
-	rsp, err := c.GetIfStats(ctx, reqEditors...)
+func (c *ClientWithResponses) GetIfStatsWithResponse(ctx context.Context, params *GetIfStatsParams, reqEditors ...RequestEditorFn) (*GetIfStatsAPIResponse, error) {
+	rsp, err := c.GetIfStats(ctx, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -27950,6 +29180,72 @@ func ParseApplyHaproxyConfigAPIResponse(rsp *http.Response) (*ApplyHaproxyConfig
 	return response, nil
 }
 
+// ParseGetHaproxyGlobalAPIResponse parses an HTTP response from a GetHaproxyGlobalWithResponse call
+func ParseGetHaproxyGlobalAPIResponse(rsp *http.Response) (*GetHaproxyGlobalAPIResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetHaproxyGlobalAPIResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest HaproxyGlobal
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSetHaproxyGlobalAPIResponse parses an HTTP response from a SetHaproxyGlobalWithResponse call
+func ParseSetHaproxyGlobalAPIResponse(rsp *http.Response) (*SetHaproxyGlobalAPIResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SetHaproxyGlobalAPIResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest HaproxyGlobal
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGetHaproxyResolversAPIResponse parses an HTTP response from a GetHaproxyResolversWithResponse call
 func ParseGetHaproxyResolversAPIResponse(rsp *http.Response) (*GetHaproxyResolversAPIResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -28775,6 +30071,39 @@ func ParseGetUPnPAPIResponse(rsp *http.Response) (*GetUPnPAPIResponse, error) {
 	return response, nil
 }
 
+// ParseSetUPnPAPIResponse parses an HTTP response from a SetUPnPWithResponse call
+func ParseSetUPnPAPIResponse(rsp *http.Response) (*SetUPnPAPIResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SetUPnPAPIResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest Result
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGetUPnPStatusAPIResponse parses an HTTP response from a GetUPnPStatusWithResponse call
 func ParseGetUPnPStatusAPIResponse(rsp *http.Response) (*GetUPnPStatusAPIResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -29220,6 +30549,105 @@ func ParseGetMonitoringDatasetsAPIResponse(rsp *http.Response) (*GetMonitoringDa
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest MonitoringDatasets
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseInstallPackagesAPIResponse parses an HTTP response from a InstallPackagesWithResponse call
+func ParseInstallPackagesAPIResponse(rsp *http.Response) (*InstallPackagesAPIResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &InstallPackagesAPIResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest InstallPackagesResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetInstalledPackagesAPIResponse parses an HTTP response from a GetInstalledPackagesWithResponse call
+func ParseGetInstalledPackagesAPIResponse(rsp *http.Response) (*GetInstalledPackagesAPIResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetInstalledPackagesAPIResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest Packages
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetInstallProgressAPIResponse parses an HTTP response from a GetInstallProgressWithResponse call
+func ParseGetInstallProgressAPIResponse(rsp *http.Response) (*GetInstallProgressAPIResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetInstallProgressAPIResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest InstallPackagesResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

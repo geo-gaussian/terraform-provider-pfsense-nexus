@@ -67,6 +67,7 @@ fwmark
 inpkts
 outpkts
 UPnP
+NATPMP
 neighbor
 pflow
 PFlow

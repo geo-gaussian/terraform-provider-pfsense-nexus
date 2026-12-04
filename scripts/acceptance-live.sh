@@ -86,6 +86,7 @@ start_forward 8443 18444
 wait_for_endpoint 18444
 export TF_ACC=1 PFSENSE_ACC_DISPOSABLE=1 PFSENSE_ACC_USERNAME=admin PFSENSE_ACC_INSECURE=true
 export PFSENSE_ACC_URL=https://127.0.0.1:18444
+go run ./tools/acceptance-setup
 export PFSENSE_ACC_COVERAGE=1 GOCOVERDIR="$RUNNER_TEMP/acceptance-coverage"
 mkdir -p "$GOCOVERDIR"
 result=0

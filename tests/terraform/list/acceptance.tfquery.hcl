@@ -61,8 +61,10 @@ list "pfsense_wireguard_peer" "peers" {
   limit    = 10000
 }
 
-# Disabled: the appliance omits the HAProxy resolver list; an omitted list may not be empty.
-# list "pfsense_haproxy_resolver" "resolvers" { ... }
+list "pfsense_haproxy_resolver" "resolvers" {
+  provider = pfsense-nexus
+  limit    = 10000
+}
 
 list "pfsense_mdns" "mdns" {
   provider = pfsense-nexus

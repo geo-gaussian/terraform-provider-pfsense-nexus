@@ -1,0 +1,63 @@
+{
+	"global": { "enable": false },
+	"enabled": { "enable": true },
+	"empty": {},
+	"resolvers": { "resolvers": [{ "id": "existing", "name": "existing" }] },
+	"resolver": { "id": "created", "name": "acceptance" },
+	"configured_resolvers": {
+		"resolvers": [{ "id": "created", "name": "acceptance" }]
+	},
+	"packages": { "packages": [] },
+	"installed": {
+		"packages": [{ "name": "other" }, { "name": "pfSense-pkg-haproxy" }]
+	},
+	"progress": {
+		"transaction": "install",
+		"progress": [{ "name": "pfSense-pkg-haproxy", "percent": 50 }]
+	},
+	"failed_progress": {
+		"transaction": "install",
+		"progress": [{ "error": "installation failed" }]
+	},
+	"result": { "result": "Config set" },
+	"apply_errors": { "errors": "invalid configuration" },
+	"upnp": {
+		"config": {
+			"enable": false,
+			"enable_upnp": false,
+			"enable_natpmp": false,
+			"ext_iface": "WAN",
+			"iface_array": ["WAN"]
+		}
+	},
+	"unsafe_upnp": {
+		"config": {
+			"enable": true,
+			"enable_upnp": true,
+			"enable_natpmp": true,
+			"ext_iface": "WAN",
+			"iface_array": ["WAN"]
+		}
+	},
+	"upnp_request": {
+		"config": {
+			"enable": false,
+			"enable_upnp": false,
+			"enable_natpmp": false,
+			"ext_iface": "wan",
+			"iface_array": ["wan"]
+		}
+	},
+	"resolver_request": {
+		"name": "acceptance",
+		"server": "localhost",
+		"port": "53"
+	},
+	"install_request": { "packages": [{ "name": "pfSense-pkg-haproxy" }] },
+	"stats": {
+		"lines": ["Resolvers section globalresolvers", "nameserver acceptance:"]
+	},
+	"stats_no_resolver": { "lines": ["Resolvers section globalresolvers"] },
+	"null": null,
+	"invalid": "not an object"
+}

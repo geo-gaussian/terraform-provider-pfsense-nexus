@@ -2,9 +2,11 @@
 
 Reads UPnP and NAT-PMP service settings and access rules.
 
-The disposable AWS appliance reported that no interface was available for the
-UPnP configuration. This read is excluded from live acceptance; successful
-live behaviour remains unverified.
+Reading explicitly configured interfaces with UPnP and NAT-PMP disabled passed
+live acceptance on a disposable pfSense Plus 26.07.2 AWS appliance. The API's
+defaults failed on the WAN-only appliance, which needs explicit interface
+configuration. This test does not verify active UPnP mappings; compatibility
+with other appliance versions remains unverified.
 
 ## 🧪 Example Usage
 

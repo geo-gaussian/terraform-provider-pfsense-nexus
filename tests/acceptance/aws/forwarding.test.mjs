@@ -92,4 +92,13 @@ test('runs discovery after a lifecycle failure and reports failure', () => {
     const rootSelector = readFileSync(selectors, 'utf8').trim().split('\n')[0];
     assert.match('TestAccFirewallLimiterLifecycle', new RegExp(rootSelector));
   });
+
+});
+
+test('setup failure stops tests and closes the Nexus tunnel', () => {
+  runForwarding('go-setup-fail.sh', (result, children, calls) => {
+    assert.equal(result.status, 42, result.stderr);
+    assert.equal(children.length, 2);
+    assert.throws(() => readFileSync(calls), { code: 'ENOENT' });
+  });
 });

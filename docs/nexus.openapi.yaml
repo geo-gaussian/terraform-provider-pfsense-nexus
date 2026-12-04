@@ -16323,6 +16323,12 @@ paths:
       summary: Get network interface stats
       description: ""
       operationId: GetIfStats
+      parameters:
+        - in: query
+          name: if
+          description: Assigned interface name. When omitted, the appliance selects its default interface.
+          schema:
+            type: string
       responses:
         '200':
           description: ok

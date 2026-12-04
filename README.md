@@ -300,8 +300,9 @@ The tests check formatting and use mock HTTP servers; when the Terraform CLI is
 available they also exercise create, update, import, refresh, and destroy
 through the actual provider protocol. They do not replace live acceptance tests.
 The live acceptance job runs after successful lint and tests on `main` pushes
-or on demand for a selected repository branch. Known failing cases are
-temporarily excluded, and acceptance is not a required pull request check. See
+or on demand for a selected repository branch. It prepares HAProxy and disabled
+UPnP before testing. The IPsec widget, firewall rule discovery and unsupported
+firmware remain excluded, and acceptance is not a required pull request check. See
 [DEVELOPMENT.md](DEVELOPMENT.md) for setup and safety requirements.
 The installed Git hook checks staged lines and sizes, then runs lint and tests
 on the working tree. CI builds first, then runs lint and tests in parallel and

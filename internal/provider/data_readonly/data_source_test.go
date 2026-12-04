@@ -23,6 +23,13 @@ func TestReadDataSource(t *testing.T) {
 
 	for _, tt := range readDataSourceCases {
 		t.Run(tt.name, func(t *testing.T) {
+			if tt.bodyFile != "" {
+				data, err := os.ReadFile(tt.bodyFile)
+				if err != nil {
+					t.Fatal(err)
+				}
+				tt.body, tt.wantJSON = string(data), string(data)
+			}
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
 				if req.Method != http.MethodGet || req.URL.Path != tt.path {
 					t.Errorf("unexpected request: %s %s", req.Method, req.URL.Path)
@@ -86,16 +93,27 @@ func TestReadDataSource(t *testing.T) {
 				t.Fatalf("json = %#v, want %q", stateAttributes["json"], tt.wantJSON)
 			}
 			if input, ok := tt.configured["interface"]; ok {
-				interfaceValue, exists := stateAttributes["interface"].(types.String)
-				expected := "lan"
-				if err := input.As(&expected); err != nil {
-					t.Fatal(err)
-				}
-				if !exists || interfaceValue.ValueString() != expected {
-					t.Fatalf("interface argument was not retained in state: %#v", stateAttributes["interface"])
-				}
+				checkInterfaceState(t, input, stateAttributes["interface"])
 			}
 		})
+	}
+}
+
+func checkInterfaceState(t *testing.T, input tftypes.Value, state attr.Value) {
+	t.Helper()
+	value, ok := state.(types.String)
+	if input.IsNull() {
+		if !ok || !value.IsNull() {
+			t.Fatalf("null interface argument was not retained: %#v", state)
+		}
+		return
+	}
+	var expected string
+	if err := input.As(&expected); err != nil {
+		t.Fatal(err)
+	}
+	if !ok || value.ValueString() != expected {
+		t.Fatalf("interface argument was not retained in state: %#v", state)
 	}
 }
 
