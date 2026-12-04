@@ -4,6 +4,11 @@ data "archive_file" "janitor" {
   output_path = "${path.module}/.terraform/janitor.zip"
 }
 
+locals {
+  janitor_document_arn  = "arn:${data.aws_partition.current.partition}:ssm:${var.region}:${var.account_id}:document/${local.name}-branch-*"
+  janitor_parameter_arn = "arn:${data.aws_partition.current.partition}:ssm:${var.region}:${var.account_id}:parameter/${local.name}/branch/*"
+}
+
 data "aws_iam_policy_document" "janitor_assume" {
   statement {
     actions = ["sts:AssumeRole"]
@@ -28,6 +33,37 @@ data "aws_iam_policy_document" "janitor" {
   statement {
     actions   = ["ec2:DescribeInstances"]
     resources = ["*"]
+  }
+  statement {
+    actions   = ["ssm:ListDocuments", "ssm:DescribeParameters"]
+    resources = ["*"]
+  }
+  statement {
+    actions   = ["ssm:ListTagsForResource"]
+    resources = [local.janitor_document_arn, local.janitor_parameter_arn]
+  }
+  statement {
+    actions   = ["ssm:DeleteDocument"]
+    resources = [local.janitor_document_arn]
+    condition {
+      test     = "StringEquals"
+      variable = "ssm:DocumentType"
+      values   = ["Session"]
+    }
+  }
+  statement {
+    actions   = ["ssm:DeleteParameter"]
+    resources = [local.janitor_parameter_arn]
+    condition {
+      test     = "StringEquals"
+      variable = "aws:ResourceTag/Project"
+      values   = [local.name]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "aws:ResourceTag/AcceptanceVpc"
+      values   = [aws_vpc.acceptance.id]
+    }
   }
   statement {
     actions   = ["ec2:TerminateInstances"]

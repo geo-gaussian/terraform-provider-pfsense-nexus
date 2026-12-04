@@ -8,7 +8,8 @@ locals {
 
 data "aws_iam_policy_document" "github" {
   statement {
-    actions = ["ec2:DescribeInstances", "ec2:DescribeInstanceAttribute", "ec2:DescribeInstanceTypes",
+    actions = ["ec2:DescribeInstances", "ec2:DescribeInstanceAttribute", "ec2:DescribeInstanceCreditSpecifications",
+      "ec2:DescribeInstanceTypes",
       "ec2:DescribeImages", "ec2:DescribeSubnets", "ec2:DescribeSecurityGroups", "ec2:DescribeVolumes",
     "ec2:DescribeTags", "ssm:DescribeInstanceInformation"]
     resources = ["*"]
@@ -121,6 +122,19 @@ data "aws_iam_policy_document" "github" {
     ]
   }
   statement {
+    actions = [
+      "ssm:CreateDocument", "ssm:DeleteDocument", "ssm:DescribeDocument", "ssm:AddTagsToResource",
+      "ssm:ListTagsForResource",
+    ]
+    resources = [local.branch_document_arn]
+  }
+  statement {
+    actions = [
+      "ssm:PutParameter", "ssm:DeleteParameter", "ssm:AddTagsToResource", "ssm:ListTagsForResource",
+    ]
+    resources = [local.branch_parameter_arn]
+  }
+  statement {
     actions   = ["ssmmessages:OpenDataChannel", "ssm:TerminateSession"]
     resources = ["arn:${data.aws_partition.current.partition}:ssm:${var.region}:${data.aws_caller_identity.current.account_id}:session/*"]
     condition {
@@ -144,11 +158,25 @@ resource "aws_iam_role_policy" "github" {
             statement.Action == "sts:AssumeRoleWithWebIdentity" &&
             statement.Principal.Federated == "arn:${data.aws_partition.current.partition}:iam::${data.aws_caller_identity.current.account_id}:oidc-provider/token.actions.githubusercontent.com" &&
             statement.Condition.StringEquals["token.actions.githubusercontent.com:aud"] == "sts.amazonaws.com" &&
-            replace(statement.Condition.StringEquals["token.actions.githubusercontent.com:sub"], "/@[0-9]+/", "") == "repo:${var.github_repository}:ref:refs/heads/main"
+            (
+              try(statement.Condition.StringEquals["token.actions.githubusercontent.com:sub"] ==
+              "repo:${local.github_immutable_repository}:ref:refs/heads/main", false) ||
+              try(
+                statement.Condition.StringEquals["token.actions.githubusercontent.com:repository_id"] == var.github_repository_id &&
+                statement.Condition.StringEquals["token.actions.githubusercontent.com:repository_owner_id"] == var.github_owner_id &&
+                statement.Condition.StringEquals["token.actions.githubusercontent.com:ref"] == "refs/heads/main" &&
+                statement.Condition.StringEquals["token.actions.githubusercontent.com:workflow"] == "Build and deploy" &&
+                statement.Condition.StringEquals["token.actions.githubusercontent.com:environment"] == "acceptance-provision" &&
+                toset(statement.Condition.StringLike["token.actions.githubusercontent.com:sub"]) == toset([
+                  "repo:${local.github_immutable_repository}:environment:acceptance-provision",
+                  "repo:${local.github_immutable_repository}:repository_id:${var.github_repository_id}:run_id:*:run_attempt:*",
+                ]), false
+              )
+            )
           ), false
         )
       ])
-      error_message = "The existing role must trust only the specified repository's main branch via GitHub OIDC."
+      error_message = "The existing role must use the documented main-only or provisioning-environment GitHub trust."
     }
   }
 }

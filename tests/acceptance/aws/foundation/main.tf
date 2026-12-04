@@ -33,6 +33,8 @@ variable "github_role_name" {
   type    = string
   default = "acceptance-tests"
 }
+variable "github_repository_id" { type = string }
+variable "github_owner_id" { type = string }
 
 provider "aws" {
   region              = var.region

@@ -50,5 +50,5 @@ func runWithCookieJar(newJar func(*cookiejar.Options) (*cookiejar.Jar, error)) e
 			InsecureSkipVerify: true,
 		}},
 	}
-	return bootstrap(client, base, password, source)
+	return bootstrapWithRetry(client, base, password, source, time.Sleep)
 }

@@ -78,12 +78,16 @@ export PFSENSE_GUI_URL=https://127.0.0.1:18443
 go run ./tools/acceptance-bootstrap
 stop_forward
 
+if [ "${ACCEPTANCE_BOOTSTRAP_ONLY:-0}" = 1 ]; then
+	exit 0
+fi
+
 start_forward 8443 18444
 wait_for_endpoint 18444
 export TF_ACC=1 PFSENSE_ACC_DISPOSABLE=1 PFSENSE_ACC_USERNAME=admin PFSENSE_ACC_INSECURE=true
 export PFSENSE_ACC_URL=https://127.0.0.1:18444
 result=0
-selector='^TestAcc(FirewallAliasLifecycle|FirewallScheduleLifecycle|WireGuardLifecycle|'
+selector='^TestAcc(FirewallAliasLifecycle|FirewallScheduleLifecycle|FirewallLimiterLifecycle|WireGuardLifecycle|'
 selector="${selector}MDNSLifecycle|DataSources|EphemeralKeyPair)$"
 go test -count=1 -run "$selector" -v . \
 	|| result=1

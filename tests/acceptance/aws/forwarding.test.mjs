@@ -22,10 +22,11 @@ function readPids(path) {
   });
 }
 
-function runForwarding(goFixture, verify) {
+function runForwarding(goFixture, verify, extraEnv = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'acceptance-forwarding-'));
   const pids = join(dir, 'pids');
   const calls = join(dir, 'test-calls');
+  const selectors = join(dir, 'test-selectors');
   try {
     const bin = join(dir, 'bin');
     mkdirSync(bin);
@@ -41,11 +42,13 @@ function runForwarding(goFixture, verify) {
       timeout: 10000,
       env: {
         ...process.env, PATH: `${bin}:${process.env.PATH}`, MOCK_PLUGIN_PIDS: pids, MOCK_TEST_CALLS: calls,
+        MOCK_TEST_SELECTORS: selectors,
         RUNNER_TEMP: dir, PFSENSE_RELAY_ID: 'relay', PFSENSE_FIREWALL_IP: 'firewall',
+        ...extraEnv,
       },
     });
     const children = readPids(pids);
-    verify(result, children, calls);
+    verify(result, children, calls, selectors);
     for (const pid of children) {
       assert.throws(() => process.kill(pid, 0), { code: 'ESRCH' });
     }
@@ -66,6 +69,14 @@ test('stops Session Manager plugin processes when switching and closing tunnels'
   });
 });
 
+test('bootstrap-only mode closes its tunnel without running branch tests', () => {
+  runForwarding('noop.sh', (result, children, calls) => {
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(children.length, 1);
+    assert.throws(() => readFileSync(calls), { code: 'ENOENT' });
+  }, { ACCEPTANCE_BOOTSTRAP_ONLY: '1' });
+});
+
 test('stops the Session Manager plugin after bootstrap fails', () => {
   runForwarding('go-fail.sh', (result, children) => {
     assert.equal(result.status, 42, result.stderr);
@@ -74,9 +85,11 @@ test('stops the Session Manager plugin after bootstrap fails', () => {
 });
 
 test('runs discovery after a lifecycle failure and reports failure', () => {
-  runForwarding('go-root-fail.sh', (result, children, calls) => {
+  runForwarding('go-root-fail.sh', (result, children, calls, selectors) => {
     assert.equal(result.status, 1, result.stderr);
     assert.equal(children.length, 2);
     assert.deepEqual(readFileSync(calls, 'utf8').trim().split('\n'), ['.', './internal/provider']);
+    const rootSelector = readFileSync(selectors, 'utf8').trim().split('\n')[0];
+    assert.match('TestAccFirewallLimiterLifecycle', new RegExp(rootSelector));
   });
 });

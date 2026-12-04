@@ -319,10 +319,21 @@ mock server and on a disposable pfSense Plus 26.07.2 AWS instance:
 TF_ACC=1 PFSENSE_ACC_DISPOSABLE=1 go test -count=1 -run '^TestAccFirewallScheduleLifecycle$' -v .
 ```
 
+The firewall limiter test creates a disabled limiter, updates and imports it,
+then verifies its removal. It passed with a mock server and on a disposable
+pfSense Plus 26.07.2 AWS instance. It does not exercise active traffic:
+
+```sh
+TF_ACC=1 PFSENSE_ACC_DISPOSABLE=1 go test -count=1 -run '^TestAccFirewallLimiterLifecycle$' -v .
+```
+
 The discovery test queries all registered list resource types and checks the
 mDNS and WireGuard settings identities. On the live appliance, discovery failed
 because the HAProxy response omitted its resolver list and firewall rules
-contained duplicate identifiers. These failures remain unresolved:
+contained duplicate identifiers. A subsequent trial confirmed that four
+non-read-only WAN rules shared an identifier. These failures remain unresolved;
+discovery deliberately reports them rather than assuming an omitted list is
+empty or merging ambiguous rule identities:
 
 ```sh
 TF_ACC=1 PFSENSE_ACC_DISPOSABLE=1 go test -count=1 -run '^TestAccListResources$' -v ./internal/provider
@@ -332,22 +343,34 @@ TF_ACC=1 PFSENSE_ACC_DISPOSABLE=1 go test -count=1 -run '^TestAccListResources$'
 
 The [build and deploy workflow](.github/workflows/build-and-deploy.yaml)
 provisions a fresh pfSense Plus appliance and an SSM relay for each push to
-`main`.
-Pull requests run the offline suite only and receive no acceptance AWS
-credentials. The appliance and relay have public addresses for outbound access,
-but their security groups expose no public inbound ports. The appliance accepts
-GUI and Nexus traffic only from the relay. The workflow enables Nexus and adds a
+`main`. The proposed manual workflow is dispatched from `main` with
+`run-acceptance` enabled and a `target-branch`; an optional
+`target-repository` selects an accessible fork. Pull requests otherwise run
+the offline suite only, and acceptance is not a required pull request check.
+A temporary GitHub Actions branch trial verified trusted provisioning and
+isolated branch execution, but its acceptance tests failed on the live API
+responses described above. The production manual dispatch and automatic
+`main` run still require verification after deployment.
+Do not enable the custom OIDC template until the trusted workflow is deployed
+to `main` and the migration checks below pass.
+
+The appliance and relay have public addresses for outbound access, but their
+security groups expose no public inbound ports. The
+appliance accepts GUI and Nexus traffic only from the relay. The workflow
+enables Nexus and adds a
 relay-only WAN rule using GUI form automation, then runs the acceptance tests
-over an SSM tunnel. This GUI bootstrap is not a documented Netgate API and may
-break when appliance versions change. It has passed one local live trial but has
-not yet been verified end to end in GitHub Actions.
-The expanded test selection currently fails in the live trial described above;
-do not treat the automated acceptance workflow as verified.
+over an SSM tunnel. A rejected GUI login is retried twice, 45 seconds apart,
+to allow the appliance to initialise its disposable password; other bootstrap
+errors fail immediately. This GUI bootstrap is not a documented Netgate API and may
+break when appliance versions change. It has passed local and temporary GitHub
+Actions trials. The expanded test selection currently fails on the appliance
+responses described above; do not treat the acceptance suite as passing.
 
 The workflow attempts immediate instance destruction, including after failure.
-An independent AWS Lambda runs every 15 minutes and terminates expired,
-appropriately tagged instances in the dedicated VPC. Instances expire three
-hours after a run starts. CloudWatch alarms report janitor errors or missing
+An independent AWS Lambda runs every 15 minutes and removes expired,
+appropriately tagged instances, session documents and password parameters in
+the dedicated acceptance namespace. Instances expire three hours after a run
+starts. CloudWatch alarms report janitor errors or missing
 invocations via SNS; confirm the subscription email and monitor the alarms.
 Malformed or missing expiry and VPC tags trigger an error rather than deletion.
 IAM termination permissions use the project and VPC tags; restrict who can
@@ -384,6 +407,8 @@ region where the pfSense Plus Marketplace subscription is active:
 - `TF_VAR_pfsense_ami`: subscribed pfSense Plus AMI ID in that region.
 - `TF_VAR_relay_ami`: an SSM-capable Linux AMI ID in that region.
 - `TF_VAR_alarm_email`: an address for the SNS alarm subscription.
+- `TF_VAR_github_repository_id` and `TF_VAR_github_owner_id`: the immutable
+  GitHub repository and owner IDs.
 - Optionally `TF_VAR_github_role_name`: the existing role, defaulting to
   `acceptance-tests`.
 
@@ -413,6 +438,52 @@ variables from the foundation outputs and the input values above:
 | `ACCEPTANCE_RELAY_INSTANCE_PROFILE` | `relay_instance_profile` output |
 | `ACCEPTANCE_PFSENSE_AMI` | `TF_VAR_pfsense_ami` |
 | `ACCEPTANCE_RELAY_AMI` | `TF_VAR_relay_ami` |
+| `ACCEPTANCE_BRANCH_ROLE_ARN` | `branch_role_arn` output |
+
+Manual branch runs use a separate restricted role, a run-specific GitHub OIDC
+subject, an SSM document with a fixed Nexus destination and a tagged encrypted
+password parameter. The provisioning and cleanup jobs use the
+`acceptance-provision` GitHub environment; branch code must never run there.
+The existing provisioning role trust must be migrated before deploying this
+workflow, or automatic `main` acceptance will fail. The foundation emits a
+`github_provisioning_trust_policy` output for the migration and provides the
+proposed [OIDC subject template](tests/acceptance/aws/foundation/oidc-subject.json).
+Keep the legacy trust during migration, and remove it only after the new
+environment trust and subject template have been verified.
+
+For the migration, use the following order:
+
+1. Apply the foundation with `TF_VAR_allow_legacy_main_trust=true`. Set the
+  existing role's trust to the `github_provisioning_trust_policy` output.
+  Keep the original trust backed up outside the repository. Restrict the
+  `acceptance-provision` environment to `main` and do not add an approval
+  requirement, so automatic pushes remain unattended.
+2. Deploy the workflow to `main`. The transitional trust permits the
+  environment-bound automatic job with the default OIDC template. Manual
+  provisioning refuses to run until it verifies the run-specific subject.
+3. Confirm that all other repository OIDC integrations can use the custom
+  subject, then install the proposed template:
+
+  ```sh
+  gh api --method PUT repos/geo-gaussian/terraform-provider-pfsense-nexus/actions/oidc/customization/sub \
+    --input tests/acceptance/aws/foundation/oidc-subject.json
+  ```
+
+4. Verify a `main` push and a manual branch run, including failure and
+  cleanup. Reapply the foundation with `TF_VAR_allow_legacy_main_trust=false`,
+  then update the existing role's trust from the resulting policy output.
+  Keep the legacy trust disabled after migration.
+
+The role policy passed AWS IAM syntax checks. Temporary GitHub OIDC probes
+confirmed that a matching subject can read its tagged parameter and forward
+traffic through its relay and document. A different subject, another relay,
+another document and the generic remote-forwarding document were denied; an
+attempt to override the fixed destination was rejected. An environment-bound
+role was available to its trusted job but not to an environment-free job.
+Temporary probe resources and configuration were removed. A live invocation
+of the updated janitor also removed an expired session document and parameter.
+The complete workflow, concurrent runs and cancellation still require
+end-to-end validation.
 
 Set the repository secret `ACCEPTANCE_AWS_ROLE_ARN` to the existing OIDC role
 ARN. Keep the AMI variables consistent with the foundation IAM policy when

@@ -7,6 +7,22 @@ on:
   pull_request:
     branches: [main]
     types: [opened, synchronize]
+  workflow_dispatch:
+    inputs:
+      run-acceptance:
+        description: Run live acceptance tests for the selected branch
+        required: true
+        type: boolean
+        default: false
+      target-branch:
+        description: Branch to test (dispatch this workflow on main)
+        required: false
+        type: string
+        default: main
+      target-repository:
+        description: Repository containing the branch (owner/name; blank means this repository)
+        required: false
+        type: string
   workflow_call:
     inputs:
       ref:
@@ -142,9 +158,11 @@ jobs:
           path: coverage-report/badges
 
   acceptance:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: >-
+      github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    environment: acceptance-provision
     permissions:
       contents: read
       id-token: write
@@ -214,6 +232,167 @@ jobs:
       - name: Destroy this run's instances
         if: always()
         run: scripts/acceptance-cleanup.sh
+
+  acceptance-provision:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.run-acceptance
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: acceptance-provision
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      relay: ${{ steps.publish.outputs.relay }}
+      document: ${{ steps.publish.outputs.document }}
+      parameter: ${{ steps.publish.outputs.parameter }}
+    env:
+      AWS_REGION: ${{ vars.ACCEPTANCE_AWS_REGION }}
+      AWS_DEFAULT_REGION: ${{ vars.ACCEPTANCE_AWS_REGION }}
+      ACCEPTANCE_VPC_ID: ${{ vars.ACCEPTANCE_VPC_ID }}
+      TF_VAR_region: ${{ vars.ACCEPTANCE_AWS_REGION }}
+      TF_VAR_account_id: ${{ vars.ACCEPTANCE_AWS_ACCOUNT_ID }}
+      TF_VAR_subnet_id: ${{ vars.ACCEPTANCE_SUBNET_ID }}
+      TF_VAR_vpc_id: ${{ vars.ACCEPTANCE_VPC_ID }}
+      TF_VAR_firewall_security_group_id: ${{ vars.ACCEPTANCE_FIREWALL_SECURITY_GROUP_ID }}
+      TF_VAR_relay_security_group_id: ${{ vars.ACCEPTANCE_RELAY_SECURITY_GROUP_ID }}
+      TF_VAR_relay_instance_profile: ${{ vars.ACCEPTANCE_RELAY_INSTANCE_PROFILE }}
+      TF_VAR_pfsense_ami: ${{ vars.ACCEPTANCE_PFSENSE_AMI }}
+      TF_VAR_relay_ami: ${{ vars.ACCEPTANCE_RELAY_AMI }}
+      TF_VAR_run_id: ${{ github.run_id }}-${{ github.run_attempt }}
+      TF_IN_AUTOMATION: "1"
+      ACCEPTANCE_BOOTSTRAP_ONLY: "1"
+    steps:
+      - name: Check out trusted main
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Verify the run-specific OIDC subject
+        run: scripts/acceptance-oidc-subject.sh
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.17.2
+          terraform_wrapper: false
+
+      - name: Configure provisioning credentials
+        uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ secrets.ACCEPTANCE_AWS_ROLE_ARN }}
+          aws-region: ${{ vars.ACCEPTANCE_AWS_REGION }}
+          allowed-account-ids: ${{ vars.ACCEPTANCE_AWS_ACCOUNT_ID }}
+          role-session-name: acceptance-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Install Session Manager plugin
+        run: scripts/acceptance-ssm-install.sh
+
+      - name: Generate disposable credentials and expiry
+        run: scripts/acceptance-provision.sh
+
+      - name: Provision disposable instances
+        run: scripts/acceptance-instances.sh
+
+      - name: Bootstrap appliance
+        run: scripts/acceptance-live.sh
+
+      - name: Publish isolated run access
+        id: publish
+        run: scripts/acceptance-branch-publish.sh
+
+  acceptance-branch:
+    needs: [acceptance-provision]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_REGION: ${{ vars.ACCEPTANCE_AWS_REGION }}
+      AWS_DEFAULT_REGION: ${{ vars.ACCEPTANCE_AWS_REGION }}
+      PFSENSE_RELAY_ID: ${{ needs.acceptance-provision.outputs.relay }}
+      ACCEPTANCE_DOCUMENT: ${{ needs.acceptance-provision.outputs.document }}
+      ACCEPTANCE_PARAMETER: ${{ needs.acceptance-provision.outputs.parameter }}
+    steps:
+      - name: Check out trusted main
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Verify the run-specific OIDC subject before checking out branch code
+        run: scripts/acceptance-oidc-subject.sh
+
+      - name: Configure restricted credentials
+        uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.ACCEPTANCE_BRANCH_ROLE_ARN }}
+          aws-region: ${{ vars.ACCEPTANCE_AWS_REGION }}
+          allowed-account-ids: ${{ vars.ACCEPTANCE_AWS_ACCOUNT_ID }}
+          role-session-name: branch-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Check out branch under test
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ inputs.target-repository || github.repository }}
+          ref: ${{ inputs.target-branch || 'main' }}
+          path: target
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: target/go.mod
+          cache: false
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.17.2
+          terraform_wrapper: false
+
+      - name: Install Session Manager plugin
+        run: scripts/acceptance-ssm-install.sh
+
+      - name: Run branch acceptance tests
+        run: scripts/acceptance-branch-live.sh
+
+  acceptance-cleanup:
+    if: always() && needs.acceptance-provision.result != 'skipped'
+    needs: [acceptance-provision, acceptance-branch]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: acceptance-provision
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_REGION: ${{ vars.ACCEPTANCE_AWS_REGION }}
+      AWS_DEFAULT_REGION: ${{ vars.ACCEPTANCE_AWS_REGION }}
+      ACCEPTANCE_VPC_ID: ${{ vars.ACCEPTANCE_VPC_ID }}
+      TF_VAR_account_id: ${{ vars.ACCEPTANCE_AWS_ACCOUNT_ID }}
+      TF_VAR_run_id: ${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - name: Check out trusted main
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Configure provisioning credentials
+        uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ secrets.ACCEPTANCE_AWS_ROLE_ARN }}
+          aws-region: ${{ vars.ACCEPTANCE_AWS_REGION }}
+          allowed-account-ids: ${{ vars.ACCEPTANCE_AWS_ACCOUNT_ID }}
+          role-session-name: cleanup-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Remove this run's resources
+        run: scripts/acceptance-branch-cleanup.sh
 
   coverage:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

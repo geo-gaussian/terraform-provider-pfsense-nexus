@@ -11,7 +11,7 @@ if [ "$account" != "$TF_VAR_account_id" ]; then
 fi
 dir=tests/acceptance/aws/instances
 result=0
-if [ -d "$dir/.terraform" ]; then
+if [ "${ACCEPTANCE_TAG_CLEANUP_ONLY:-0}" != 1 ] && [ -d "$dir/.terraform" ]; then
 	terraform -chdir="$dir" destroy -auto-approve -input=false -no-color || result=1
 fi
 ids=$(aws ec2 describe-instances \

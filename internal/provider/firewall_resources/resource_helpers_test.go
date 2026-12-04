@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"math/big"
 	"net/http"
 	"reflect"
 	"testing"
@@ -50,7 +49,9 @@ func TestValueToGo(t *testing.T) {
 		{name: "null", value: tftypes.NewValue(tftypes.String, nil), include: true},
 		{name: "string", value: tftypes.NewValue(tftypes.String, "value"), want: "value", include: true},
 		{name: "boolean", value: tftypes.NewValue(tftypes.Bool, true), want: true, include: true},
-		{name: "number", value: tftypes.NewValue(tftypes.Number, 2), include: true},
+		{name: "number", value: tftypes.NewValue(tftypes.Number, 2), want: json.Number("2"), include: true},
+		{name: "fraction", value: tftypes.NewValue(tftypes.Number, 2.5), want: json.Number("2.5"), include: true},
+		{name: "large integer", value: tftypes.NewValue(tftypes.Number, 100000), want: json.Number("100000"), include: true},
 		{
 			name: "object", value: tftypes.NewValue(objectType, map[string]tftypes.Value{
 				"name": tftypes.NewValue(tftypes.String, "value"),
@@ -91,13 +92,6 @@ func TestValueToGo(t *testing.T) {
 			}
 			if include != tt.include {
 				t.Fatalf("valueToGo() include = %v, want %v", include, tt.include)
-			}
-			if tt.name == "number" {
-				number, ok := got.(*big.Float)
-				if !ok || number.Cmp(big.NewFloat(2)) != 0 {
-					t.Fatalf("valueToGo() number = %v, want 2", got)
-				}
-				return
 			}
 			if !reflect.DeepEqual(got, tt.want) {
 				t.Fatalf("valueToGo() = %#v, want %#v", got, tt.want)
@@ -313,6 +307,7 @@ func TestNestedValueConversionErrors(t *testing.T) {
 		t.Fatal("objectValues() accepted an unsupported nested Terraform type")
 	}
 	for _, typ := range []tftypes.Type{
+		tftypes.Number,
 		tftypes.Object{AttributeTypes: map[string]tftypes.Type{}},
 		tftypes.Map{ElementType: tftypes.String},
 		tftypes.List{ElementType: tftypes.String},

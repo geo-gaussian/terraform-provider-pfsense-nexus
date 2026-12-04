@@ -146,6 +146,10 @@ func (h *acceptanceHarness) cleanup(t *testing.T) {
 }
 
 func (h *acceptanceHarness) aliasTracked() (bool, error) {
+	return h.resourceTracked("pfsense_firewall_alias.test")
+}
+
+func (h *acceptanceHarness) resourceTracked(address string) (bool, error) {
 	_, err := os.Stat(filepath.Join(h.dir, "terraform.tfstate"))
 	if os.IsNotExist(err) {
 		return false, nil
@@ -158,7 +162,7 @@ func (h *acceptanceHarness) aliasTracked() (bool, error) {
 		return false, err
 	}
 	for _, line := range strings.Split(string(state), "\n") {
-		if strings.TrimSpace(line) == "pfsense_firewall_alias.test" {
+		if strings.TrimSpace(line) == address {
 			return true, nil
 		}
 	}

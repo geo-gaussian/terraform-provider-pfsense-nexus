@@ -1,11 +1,13 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"net/url"
 	"strings"
+	"time"
 
 	"golang.org/x/net/html"
 )
@@ -14,6 +16,8 @@ type page struct {
 	doc  *html.Node
 	path string
 }
+
+var errGUILogin = errors.New("GUI login failed")
 
 func request(client *http.Client, base *url.URL, path string, values url.Values) (*page, error) {
 	target := base.ResolveReference(&url.URL{Path: path})
@@ -72,12 +76,25 @@ func bootstrap(client *http.Client, base *url.URL, password, source string) erro
 		return err
 	}
 	if hasInput(loggedIn.doc, "passwordfld") {
-		return fmt.Errorf("GUI login failed")
+		return errGUILogin
 	}
 	if err := enableNexus(client, base); err != nil {
 		return err
 	}
 	return addRule(client, base, source)
+}
+
+func bootstrapWithRetry(
+	client *http.Client, base *url.URL, password, source string, wait func(time.Duration),
+) error {
+	for attempt := 0; ; attempt++ {
+		err := bootstrap(client, base, password, source)
+		if !errors.Is(err, errGUILogin) || attempt == 2 {
+			return err
+		}
+		fmt.Println("GUI login rejected; waiting for appliance initialisation before retrying")
+		wait(45 * time.Second)
+	}
 }
 
 func enableNexus(client *http.Client, base *url.URL) error {

@@ -2,8 +2,9 @@
 
 Manages a firewall limiter and its queues.
 
-!> Experimental: mutations and reloads have only been tested against mock
-servers. Appliance behaviour and compatibility remain unverified.
+!> Experimental: a disabled limiter lifecycle passed on a disposable pfSense
+Plus 26.07.2 AWS appliance. Other versions and active traffic behaviour remain
+unverified; filter reload completion is not checked.
 
 ## 🧪 Example Usage
 
@@ -42,6 +43,8 @@ resource "pfsense_firewall_limiter" "download" {
 
 Queues are managed together with their parent limiter. Mutations initiate a
 firewall filter reload but do not confirm completion.
+On pfSense Plus 26.07.2, creation returned an error when `mask`, `aqm`, and
+`sched` were omitted; supply valid values for all three.
 
 ## 📥 Import
 

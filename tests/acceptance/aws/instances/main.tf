@@ -17,6 +17,10 @@ variable "relay_instance_profile" { type = string }
 variable "pfsense_ami" { type = string }
 variable "relay_ami" { type = string }
 variable "run_id" { type = string }
+variable "run_subject" {
+  type    = string
+  default = ""
+}
 variable "expires_at" { type = string }
 variable "password" {
   type      = string
@@ -29,12 +33,12 @@ provider "aws" {
 }
 
 locals {
-  tags = {
+  tags = merge({
     Project       = "pfsense-nexus-acceptance"
     RunId         = var.run_id
     ExpiresAt     = var.expires_at
     AcceptanceVpc = var.vpc_id
-  }
+  }, var.run_subject == "" ? {} : { RunSubject = var.run_subject })
 }
 
 resource "aws_instance" "relay" {
