@@ -356,7 +356,9 @@ contributors must be allowed to modify and dispatch branches. The workflow does
 not select code from forks.
 
 A temporary GitHub Actions trial of the simplified manual workflow passed the
-remaining live tests and produced a separate coverage artefact. The automatic
+remaining live tests and produced a separate coverage artefact. For JSON-based
+data sources, the test checks for valid, non-null JSON, not the contents of
+every response or behaviour across appliance configurations. The automatic
 `main` run and Pages publication remain unverified.
 
 The appliance and relay have public addresses for outbound access, but their

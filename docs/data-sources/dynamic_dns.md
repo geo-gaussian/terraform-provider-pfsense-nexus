@@ -1,6 +1,7 @@
 # 🧭 pfsense_dynamic_dns (Data Source)
 
-Reads Dynamic DNS configurations. Live appliance compatibility remains unverified.
+Reads Dynamic DNS configurations. A basic read passed on a disposable pfSense
+Plus 26.07.2 AWS appliance; broader behaviour and other versions remain unverified.
 
 ## 🧪 Example Usage
 

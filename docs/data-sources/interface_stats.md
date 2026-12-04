@@ -3,6 +3,10 @@
 Reads network interface traffic statistics and host addresses. The JSON result
 is marked sensitive.
 
+The disposable AWS appliance reported that the required interface was
+unavailable. This read is excluded from live acceptance; successful live
+behaviour remains unverified.
+
 ## 🧪 Example Usage
 
 ```terraform

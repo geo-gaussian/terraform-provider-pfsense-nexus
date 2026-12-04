@@ -8,8 +8,8 @@ Framework and code generated from the included OpenAPI specification. The
 current experimental implementation includes managed firewall and WireGuard
 resources, managed-resource discovery, ephemeral WireGuard key generation,
 and selected read-only data sources. Disposable appliance trials have passed
-for several resource lifecycles and WireGuard key generation, but live
-data-source and discovery tests have unresolved failures.
+for several resource lifecycles, WireGuard key generation and selected
+data-source and discovery tests; some failing live cases remain excluded.
 Broader resource coverage and compatibility with other appliance versions
 remain goals, not established capabilities. See [README.md](README.md) for
 verified status and safety limits.
@@ -52,11 +52,13 @@ live failures.
 | **VPN** | WireGuard settings, tunnel, and peer resources; ephemeral key generation; WireGuard, IPsec, and OpenVPN reads. | WireGuard lifecycles and key generation passed on a disposable appliance; a VPN handshake was not tested. Other VPNs have no managed resources. |
 | **Services and system** | Managed mDNS settings and HAProxy DNS resolvers; selected configuration, status, lease, and monitoring data sources. | The mDNS lifecycle passed on a disposable appliance; HAProxy resolver writes are mock-tested only. Other DNS services have no managed resources. |
 
-List resources support mock-tested discovery and configuration generation for
-the managed resource types. Read-only data sources do not provide resource
-lifecycle management: aliases return a typed list, while most other sources
-return JSON. The API coverage badge measures mapped OpenAPI operations; it is
-not the same as the future configuration-management coverage goal below.
+List resources support discovery and configuration generation for the managed
+resource types. A subset passed live discovery on one disposable appliance;
+firewall-rule and HAProxy-resolver discovery remain excluded. Read-only data
+sources do not provide resource lifecycle management: aliases return a typed
+list, while most other sources return JSON. The API coverage badge measures
+mapped OpenAPI operations; it is not the same as the future
+configuration-management coverage goal below.
 
 ### 🚀 4.2 Future resource-management targets
 

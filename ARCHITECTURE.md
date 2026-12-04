@@ -29,10 +29,11 @@ source is `geo-gaussian/pfsense-nexus`; the local Terraform provider name is
 
 Disposable pfSense Plus 26.07.2 AWS trials passed for alias, schedule, disabled
 limiter, mDNS and WireGuard lifecycles, and ephemeral WireGuard key generation.
-Live data-source and discovery tests reported unresolved API failures. Other
-managed resources remain mock-tested only, and compatibility with other
-appliance versions remains unverified. Do not use write resources on a
-production firewall until they have been validated in an isolated environment.
+A later trial passed the selected data-source and discovery tests, with known
+failing cases excluded. Other managed resources remain mock-tested only, and
+compatibility with other appliance versions remains unverified. Do not use
+write resources on a production firewall until they have been validated in an
+isolated environment.
 
 ## 🧩 Components
 

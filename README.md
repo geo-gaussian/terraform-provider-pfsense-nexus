@@ -16,10 +16,11 @@ Framework.
 **Status:** Disposable pfSense Plus 26.07.2 AWS trials passed for alias,
 schedule, disabled limiter, mDNS and WireGuard lifecycles, and WireGuard
 ephemeral key generation. A VPN handshake, active limiter traffic and filter
-reload completion were not tested. Live data-source and discovery tests
-reported unresolved API failures; other managed resources remain mock-tested
-only. Do not use these resources on a production firewall. Verify API
-behaviour, compatibility and recovery in an isolated environment first.
+reload completion were not tested. A later trial passed the selected live
+data-source and discovery tests, with known failing cases excluded; other
+managed resources remain mock-tested only. Do not use these resources on a
+production firewall. Verify API behaviour, compatibility and recovery in an
+isolated environment first.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the component and request lifecycle
 overview.

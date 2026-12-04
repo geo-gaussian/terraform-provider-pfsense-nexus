@@ -1,6 +1,8 @@
 # 🧭 pfsense_dynamic_dns_rfc (Data Source)
 
-Reads RFC DNS update configurations. Live appliance compatibility remains unverified.
+Reads RFC DNS update configurations. A basic read passed on a disposable
+pfSense Plus 26.07.2 AWS appliance; broader behaviour and other versions remain
+unverified.
 
 ## 🧪 Example Usage
 

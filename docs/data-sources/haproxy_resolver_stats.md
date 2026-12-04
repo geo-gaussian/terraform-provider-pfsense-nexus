@@ -1,7 +1,8 @@
 # 🧭 pfsense_haproxy_resolver_stats (Data Source)
 
 Reads HAProxy DNS resolver statistics. Live appliance compatibility remains
-unverified.
+unverified. The disposable AWS appliance did not run HAProxy, so this read
+returned HTTP 400 and is excluded from live acceptance.
 
 ## 🧪 Example Usage
 

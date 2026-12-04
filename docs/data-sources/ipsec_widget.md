@@ -2,6 +2,10 @@
 
 Reads IPsec tunnel and connection summary statistics.
 
+On the disposable AWS appliance, Nexus failed to decode the widget's
+`connected.p1` data. This read is excluded from live acceptance; successful
+live behaviour remains unverified.
+
 ## 🧪 Example Usage
 
 ```terraform

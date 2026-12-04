@@ -1,7 +1,8 @@
 # 🧭 pfsense_mdns_stats (Data Source)
 
-Reads multicast DNS service state and records. Live appliance compatibility
-remains unverified.
+Reads multicast DNS service state and records. A basic read passed on a
+disposable pfSense Plus 26.07.2 AWS appliance; broader behaviour and other
+versions remain unverified.
 
 ## 🧪 Example Usage
 
