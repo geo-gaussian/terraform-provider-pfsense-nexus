@@ -60,7 +60,7 @@ data "aws_iam_policy_document" "github_provisioning_trust" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:workflow"
-      values   = ["Build and deploy"]
+      values   = ["Build and deploy", "Quality assurance CI"]
     }
     condition {
       test     = "StringEquals"

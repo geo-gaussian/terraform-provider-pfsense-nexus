@@ -33,7 +33,7 @@ data "aws_iam_policy_document" "branch_assume" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:workflow"
-      values   = ["Build and deploy"]
+      values   = ["Build and deploy", "Quality assurance CI"]
     }
     condition {
       test     = "StringLike"

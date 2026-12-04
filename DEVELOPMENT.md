@@ -344,7 +344,7 @@ TF_ACC=1 PFSENSE_ACC_DISPOSABLE=1 go test -count=1 -run '^TestAccListResources$'
 
 ### ☁️ Automated AWS acceptance
 
-The [build and deploy workflow](.github/workflows/build-and-deploy.yaml)
+The [quality assurance CI workflow](.github/workflows/quality-assurance-ci.yaml)
 runs acceptance for pushes to `main`. To run it on demand, select a branch of
 this repository when dispatching the workflow and enable `run-acceptance`.
 Both paths wait for the build, lint and test jobs to succeed before provisioning
@@ -452,10 +452,13 @@ The `acceptance-provision` environment must permit the repository branches
 that will run acceptance. Apply the foundation with
 `TF_VAR_allow_legacy_main_trust=true`, back up the existing role trust outside
 the repository, and set it to the `github_provisioning_trust_policy` output.
-The trust permits the named workflow and provisioning environment on any
-repository branch. This intentionally grants selected branch code the
-provisioning role's permissions; do not use it for untrusted branches or forks.
-The default GitHub OIDC subject template is sufficient.
+During the workflow rename, the trust permits both `Build and deploy` and
+`Quality assurance CI` in the provisioning environment on any repository
+branch. Update and verify the existing role's trust before merging the renamed
+workflow; otherwise acceptance cannot assume the role. This intentionally
+grants selected branch code the provisioning role's permissions; do not use it
+for untrusted branches or forks. The default GitHub OIDC subject template is
+sufficient.
 
 Set the repository secret `ACCEPTANCE_AWS_ROLE_ARN` to the existing OIDC role
 ARN. Keep the AMI variables consistent with the foundation IAM policy when

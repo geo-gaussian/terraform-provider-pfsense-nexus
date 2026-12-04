@@ -389,7 +389,7 @@ changes.
 
 ## 📦 Preparing a release
 
-The build and deploy workflow runs build, lint, and tests on pushes and pull
+The quality assurance CI workflow runs build, lint, and tests on pushes and pull
 requests. Preparing a signed **draft** GitHub release is a separate manual
 workflow; pushing a tag does not create a release. The release workflow reruns
 all three checks on the tagged commit before creating the draft. It does not

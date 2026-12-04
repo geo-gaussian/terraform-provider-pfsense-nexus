@@ -35,7 +35,7 @@ jobs:
       contents: read
       pages: write
       id-token: write
-    uses: ./.github/workflows/build-and-deploy.yaml
+    uses: ./.github/workflows/quality-assurance-ci.yaml
     with:
       ref: ${{ needs.resolve.outputs.commit }}
 
