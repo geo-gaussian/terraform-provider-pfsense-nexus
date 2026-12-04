@@ -149,9 +149,8 @@ jobs:
           path: coverage-report/badges
 
   acceptance:
-    if: >-
-      (github.ref == 'refs/heads/main' && github.event_name == 'push') ||
-      (github.event_name == 'workflow_dispatch' && inputs.run-acceptance)
+    if: (github.ref == 'refs/heads/main' && github.event_name == 'push') || inputs.run-acceptance
+    needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 90
     environment: acceptance-provision
