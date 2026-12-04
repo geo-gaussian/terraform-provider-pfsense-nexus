@@ -12,10 +12,13 @@ other read-only data sources return JSON for use with Terraform's
 [`ephemeral-resources/`](ephemeral-resources/), and
 [`data-sources/`](data-sources/) for details.
 
-!> Alias, schedule, disabled limiter, mDNS and WireGuard lifecycles passed on a
-disposable pfSense Plus 26.07.2 AWS appliance. Other managed mutations remain
-mock-tested only; a VPN handshake and filter reload completion were not tested.
-Do not use these resources on a production firewall.
+!> Alias, schedule, disabled limiter and ALTQ root, disabled NAT and PFlow
+exporter, `other`-mode virtual IP, HAProxy resolver, mDNS and WireGuard lifecycles
+passed on a disposable pfSense Plus 26.07.2 AWS appliance. Filter-rule writes
+remain mock-tested only. Active traffic shaping, NAT and flow export, ALTQ child
+queues, a VPN handshake and filter reload completion were not tested.
+Compatibility with other appliance versions remains unverified. Do not use
+these resources on a production firewall.
 
 Terraform 1.8 or later is required; WireGuard ephemeral key generation requires
 Terraform 1.10 or later, and list-resource discovery requires 1.14 or later.

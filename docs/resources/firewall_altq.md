@@ -2,8 +2,10 @@
 
 Manages an ALTQ root queue and its child queues.
 
-!> Experimental: mutations and reloads have only been tested against mock
-servers. Appliance behaviour and compatibility remain unverified.
+!> Experimental: a disabled WAN root-queue lifecycle, including in-place update,
+import and out-of-band deletion, passed on a disposable pfSense Plus 26.07.2 AWS
+appliance. Child queues, active shaping, filter reload completion and
+compatibility with other appliance versions remain unverified.
 
 ## 🧪 Example Usage
 

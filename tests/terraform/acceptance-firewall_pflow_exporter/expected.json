@@ -1,0 +1,9 @@
+{
+	"enable": false,
+	"src": "127.0.0.1",
+	"srcport": 2055,
+	"dst": "127.0.0.1",
+	"dstport": 2056,
+	"proto": "10",
+	"domain": 1
+}

@@ -91,7 +91,7 @@ export PFSENSE_ACC_COVERAGE=1 GOCOVERDIR="$RUNNER_TEMP/acceptance-coverage"
 mkdir -p "$GOCOVERDIR"
 result=0
 selector='^TestAcc(FirewallAliasLifecycle|FirewallScheduleLifecycle|FirewallLimiterLifecycle|WireGuardLifecycle|'
-selector="${selector}MDNSLifecycle|DataSources|EphemeralKeyPair)$"
+selector="${selector}MDNSLifecycle|DataSources|EphemeralKeyPair|IsolatedLifecycles|FirewallALTQLifecycle)$"
 go test -count=1 -run "$selector" -v . \
 	|| result=1
 go test -count=1 -run '^TestAccListResources$' -v ./internal/provider || result=1

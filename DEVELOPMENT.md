@@ -347,6 +347,49 @@ pfSense Plus 26.07.2 AWS instance. It does not exercise active traffic:
 TF_ACC=1 PFSENSE_ACC_DISPOSABLE=1 go test -count=1 -run '^TestAccFirewallLimiterLifecycle$' -v .
 ```
 
+The isolated lifecycle suite covers HAProxy resolvers, disabled PFlow exporters,
+`other`-mode virtual IPs, and disabled NPT, one-to-one and port-forward NAT rules.
+It checks state against fixture expectations and appliance identities, verifies
+an empty plan, updates or replaces the object as appropriate, imports it, checks
+out-of-band deletion, recreates it and verifies destruction. NPT and one-to-one
+NAT changes must replace the resource because those APIs have no update
+operation; other cases must update in place. HAProxy updates return a changed
+ID, which must be retained in state and the mutable resource identity.
+API-assigned firewall values omitted from update plans, such as schedule labels,
+are retained in requests rather than discarded.
+
+These lifecycles passed with mock servers and on a disposable pfSense Plus
+26.07.2 AWS appliance. The HAProxy test needs the setup tool's configured
+service and uses a separate randomly named resolver. The NAT fixtures use
+documentation address ranges, remain disabled and create no associated filter
+rule. PFlow remains disabled and targets loopback; the virtual IP uses `other`
+mode rather than adding an interface address or advertising CARP. Active NAT,
+flow export, DNS resolution through the test resolver and other virtual-IP
+modes were not tested.
+
+```sh
+TF_ACC=1 PFSENSE_ACC_DISPOSABLE=1 go test -count=1 -run '^TestAccIsolatedLifecycles$' -v .
+```
+
+The ALTQ test refuses any existing root queue, creates a disabled WAN root,
+updates its bandwidth, imports it, checks out-of-band deletion, recreates it
+and verifies destruction. This passed with a mock server and on the same
+disposable appliance. It does not verify active shaping or child queues.
+In a direct root-create API probe, the request's child queue was not present
+on readback; child-queue mutations therefore remain outside the live suite.
+Failed or interrupted tests can leave configuration behind; dispose of the
+appliance even after a successful run.
+
+```sh
+TF_ACC=1 PFSENSE_ACC_DISPOSABLE=1 go test -count=1 -run '^TestAccFirewallALTQLifecycle$' -v .
+```
+
+The successful expanded live suite covered 1,426 of 2,125 eligible provider
+statements (67.10%), compared with 1,263 of 2,115 (59.71%) before this expansion.
+This is live statement coverage, not Nexus operation coverage; it remains below
+75%. Both measurements use the successful provider subprocess counters only,
+without mock runs or failed diagnostic runs.
+
 The discovery test queries the supported list resource types and checks the
 mDNS and WireGuard settings identities. On the live appliance, discovery failed
 because the HAProxy response before configuration omitted its resolver list and

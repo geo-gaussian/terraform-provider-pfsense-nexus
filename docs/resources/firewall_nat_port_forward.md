@@ -2,8 +2,10 @@
 
 Manages a port-forward NAT rule.
 
-!> Experimental: mutations and reloads have only been tested against mock
-servers. Appliance behaviour and compatibility remain unverified.
+!> Experimental: a disabled-rule lifecycle without an associated filter rule,
+including in-place update, import and out-of-band deletion, passed on a disposable
+pfSense Plus 26.07.2 AWS appliance. Active forwarding, filter reload completion
+and compatibility with other appliance versions remain unverified.
 
 ## 🧪 Example Usage
 
@@ -11,15 +13,19 @@ servers. Appliance behaviour and compatibility remain unverified.
 resource "pfsense_firewall_nat_port_forward" "https" {
   interface = "wan"
   protocol  = "tcp"
+  disabled  = true
+  filter_rule_association = ""
   source = {
-    address = "any"
+    type = "any"
   }
   destination = {
-    address = "wanip"
+    address = "192.0.2.20/32"
+    type    = "address"
     port    = "443"
   }
   target = {
     address = "192.0.2.10"
+    type    = "address"
     port    = "443"
   }
   descr = "HTTPS service"

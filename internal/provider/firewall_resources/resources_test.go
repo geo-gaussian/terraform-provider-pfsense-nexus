@@ -32,12 +32,13 @@ func TestScheduleResourceLifecycle(t *testing.T) {
 				w.WriteHeader(http.StatusBadRequest)
 				return
 			}
+			stored["schedlabel"] = "label-1"
 			_, _ = fmt.Fprint(w, `{"msg":"ok"}`)
 		case req.URL.Path == "/firewall/schedules" && req.Method == http.MethodGet:
 			_, _ = fmt.Fprintf(w, `{"schedules":[%s]}`, marshalTestValue(t, stored))
 		case req.URL.Path == "/firewall/schedules/schedule-1" && req.Method == http.MethodPut:
-			if err := json.NewDecoder(req.Body).Decode(&stored); err != nil {
-				t.Error(err)
+			if err := json.NewDecoder(req.Body).Decode(&stored); err != nil || stored["schedlabel"] != "label-1" {
+				t.Errorf("invalid schedule update or missing API-assigned label: %v", err)
 				w.WriteHeader(http.StatusBadRequest)
 				return
 			}
@@ -91,6 +92,7 @@ func TestScheduleResourceLifecycle(t *testing.T) {
 	}
 
 	model.Descr = types.StringValue("updated office hours")
+	model.Schedlabel = types.StringUnknown()
 	if diags := plan.Set(ctx, &model); diags.HasError() {
 		t.Fatal(diags)
 	}

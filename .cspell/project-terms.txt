@@ -43,6 +43,7 @@ alrtoln
 descr
 diag
 tfsdk
+ResourceBehavior
 tftypes
 oapi
 onetoone

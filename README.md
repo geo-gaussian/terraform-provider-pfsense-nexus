@@ -15,13 +15,14 @@ It uses Netgate's OpenAPI specification and HashiCorp's Terraform Plugin
 Framework.
 
 **Status:** Disposable pfSense Plus 26.07.2 AWS trials passed for alias,
-schedule, disabled limiter, mDNS and WireGuard lifecycles, and WireGuard
-ephemeral key generation. A VPN handshake, active limiter traffic and filter
-reload completion were not tested. A later trial passed the selected live
-data-source and discovery tests, with known failing cases excluded; other
-managed resources remain mock-tested only. Do not use these resources on a
-production firewall. Verify API behaviour, compatibility and recovery in an
-isolated environment first.
+schedule, disabled limiter and ALTQ root, disabled NAT and PFlow exporter,
+`other`-mode virtual IP, HAProxy resolver, mDNS and WireGuard lifecycles, and
+WireGuard ephemeral key generation. Selected data-source and discovery tests
+also passed, with known failing cases excluded. Filter-rule writes remain
+mock-tested only. Active traffic shaping, NAT and flow export, ALTQ child queues,
+a VPN handshake and filter reload completion were not tested. Do not use these
+resources on a production firewall. Verify API behaviour, compatibility and
+recovery in an isolated environment first.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the component and request lifecycle
 overview.
@@ -37,6 +38,10 @@ Outbound NAT and global PFlow options remain read-only: the API does not
 provide the complete delete or reset lifecycle needed to manage them safely.
 Firewall resource mutations initiate a filter reload but do not confirm its
 completion.
+
+API-assigned values omitted from an update plan, such as schedule labels, are
+retained in update requests. A computed ID omitted from configuration does not force
+replacement when the API supports in-place updates.
 
 The provider routes firewall and WireGuard operations through
 `/api/device/pfsense/localhost/api`. This assumes the controller's local firewall
@@ -60,6 +65,8 @@ and retains its other settings. HAProxy resolver changes apply the complete
 HAProxy configuration, including changes staged outside Terraform. If an
 HAProxy apply fails after a write, inspect the configuration and apply it
 manually before retrying; a refresh alone does not retry the apply.
+Nexus changes a resolver's ID when its configuration changes; the provider
+retains the returned ID and allows the resource identity to change on update.
 
 Read-only data sources cover the DNS Resolver and Forwarder, CoreDNS, Dynamic
 DNS, mDNS, DNS lookup, and HAProxy DNS resolver settings or status. See the

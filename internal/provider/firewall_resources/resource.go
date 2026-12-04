@@ -12,6 +12,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
@@ -70,8 +71,9 @@ func (r *resourceModel) Metadata(_ context.Context, req resource.MetadataRequest
 func (r *resourceModel) Schema(ctx context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = r.def.schema(ctx)
 	resp.Schema.Description = r.def.description
-	if key, ok := resp.Schema.Attributes[r.def.keyAttribute]; ok {
-		resp.Schema.Attributes[r.def.keyAttribute] = withRequiresReplace(key)
+	if key, ok := resp.Schema.Attributes[r.def.keyAttribute].(schema.StringAttribute); ok {
+		key.PlanModifiers = append(key.PlanModifiers, stringplanmodifier.RequiresReplaceIfConfigured())
+		resp.Schema.Attributes[r.def.keyAttribute] = key
 	}
 	if r.def.update == nil {
 		for name, attribute := range resp.Schema.Attributes {
@@ -183,6 +185,7 @@ func (r *resourceModel) Update(ctx context.Context, req resource.UpdateRequest, 
 		resp.Diagnostics.AddError("Invalid firewall state", err.Error())
 		return
 	}
+	preserveUnknownAttributes(plan, prior)
 	result, err := r.def.update(ctx, r.client, plan, key)
 	if err != nil {
 		resp.Diagnostics.AddError("Unable to update firewall configuration", err.Error())

@@ -2,6 +2,7 @@ package resource_haproxy_resolver
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -20,7 +21,7 @@ func TestResolverConfigurationAndImport(t *testing.T) {
 	r := New().(*resolverResource)
 	var metadata resource.MetadataResponse
 	r.Metadata(ctx, resource.MetadataRequest{ProviderTypeName: "pfsense"}, &metadata)
-	if metadata.TypeName != "pfsense_haproxy_resolver" {
+	if metadata.TypeName != "pfsense_haproxy_resolver" || !metadata.ResourceBehavior.MutableIdentity {
 		t.Fatalf("unexpected resource type %q", metadata.TypeName)
 	}
 	client, err := api.NewClientWithResponses("http://example.test")
@@ -84,19 +85,27 @@ func TestResolverInvalidTerraformInputs(t *testing.T) {
 	}
 }
 
+type resolverVerificationCase struct {
+	name        string
+	operation   string
+	listStatus  int
+	listBody    string
+	wantAbsent  bool
+	wantError   bool
+	changedID   bool
+	applyStatus int
+}
+
 func TestResolverVerificationFailuresPreserveState(t *testing.T) {
-	tests := []struct {
-		name       string
-		operation  string
-		listStatus int
-		listBody   string
-		wantAbsent bool
-		wantError  bool
-	}{
+	tests := []resolverVerificationCase{
 		{name: "create missing", operation: "create", listStatus: 200, listBody: `{"resolvers":[]}`, wantError: true},
 		{name: "create verification failure", operation: "create", listStatus: 503, wantError: true},
 		{name: "update missing", operation: "update", listStatus: 200, listBody: `{"resolvers":[]}`, wantError: true},
 		{name: "update verification failure", operation: "update", listStatus: 503, wantError: true},
+		{
+			name: "updated ID retained after apply failure", operation: "update",
+			changedID: true, applyStatus: 503, wantError: true,
+		},
 		{name: "read failure", operation: "read", listStatus: 503, wantError: true},
 		{name: "read HTTP 404", operation: "read", listStatus: 404, wantAbsent: true},
 		{
@@ -107,76 +116,97 @@ func TestResolverVerificationFailuresPreserveState(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			applies := 0
-			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
-				w.Header().Set("Content-Type", "application/json")
-				switch {
-				case req.Method == http.MethodGet:
-					w.WriteHeader(tt.listStatus)
-					_, _ = w.Write([]byte(tt.listBody))
-				case req.URL.Path == "/ports/haproxy/apply":
-					applies++
-					_, _ = w.Write([]byte(`{"result":"success"}`))
-				case req.Method == http.MethodDelete:
-					_, _ = w.Write([]byte(`{"result":"success"}`))
-				default:
-					_, _ = w.Write([]byte(`{"id":"x","name":"example"}`))
-				}
-			}))
-			defer server.Close()
-			client, err := api.NewClientWithResponses(server.URL)
-			if err != nil {
-				t.Fatal(err)
-			}
-			r := &resolverResource{client: client}
-			s := resolverSchema(t, r)
-			model := resolverModel{ID: types.StringValue("x"), Name: types.StringValue("example"),
-				Server: types.StringNull(), Port: types.StringNull()}
-			state := tfsdk.State{Schema: s}
-			if diags := state.Set(context.Background(), model); diags.HasError() {
-				t.Fatal(diags)
-			}
-			var gotError bool
-			switch tt.operation {
-			case "create":
-				model.ID = types.StringUnknown()
-				model.Server, model.Port = types.StringUnknown(), types.StringUnknown()
-				resp := resource.CreateResponse{State: tfsdk.State{Schema: s}}
-				r.Create(context.Background(), resource.CreateRequest{Plan: resolverPlan(t, s, model)}, &resp)
-				gotError = resp.Diagnostics.HasError()
-				var retained resolverModel
-				if diags := resp.State.Get(context.Background(), &retained); diags.HasError() {
-					t.Fatal(diags)
-				}
-				if retained.ID.ValueString() != "x" || !retained.Server.IsNull() || !retained.Port.IsNull() {
-					t.Fatalf("created ID was not retained: %#v", retained)
-				}
-			case "update":
-				resp := resource.UpdateResponse{State: state}
-				r.Update(context.Background(), resource.UpdateRequest{Plan: resolverPlan(t, s, model), State: state}, &resp)
-				gotError = resp.Diagnostics.HasError()
-				if gotError && !resp.State.Raw.Equal(state.Raw) {
-					t.Fatal("failed update did not preserve state")
-				}
-			case "read":
-				resp := resource.ReadResponse{State: state}
-				r.Read(context.Background(), resource.ReadRequest{State: state}, &resp)
-				gotError = resp.Diagnostics.HasError()
-				if resp.State.Raw.IsNull() != tt.wantAbsent {
-					t.Fatalf("state absent = %t, want %t", resp.State.Raw.IsNull(), tt.wantAbsent)
-				}
-			case "delete":
-				resp := resource.DeleteResponse{State: state}
-				r.Delete(context.Background(), resource.DeleteRequest{State: state}, &resp)
-				gotError = resp.Diagnostics.HasError()
-			}
-			if gotError != tt.wantError {
-				t.Fatalf("error = %t, want %t", gotError, tt.wantError)
-			}
-			if tt.operation != "read" && applies != 1 {
-				t.Fatalf("apply count = %d, want 1", applies)
-			}
+			runResolverVerificationFailure(t, tt)
 		})
+	}
+}
+
+func runResolverVerificationFailure(t *testing.T, tt resolverVerificationCase) {
+	t.Helper()
+	applies := 0
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch {
+		case req.Method == http.MethodGet:
+			w.WriteHeader(tt.listStatus)
+			_, _ = w.Write([]byte(tt.listBody))
+		case req.URL.Path == "/ports/haproxy/apply":
+			applies++
+			if tt.applyStatus != 0 {
+				w.WriteHeader(tt.applyStatus)
+			}
+			_, _ = w.Write([]byte(`{"result":"success"}`))
+		case req.Method == http.MethodDelete:
+			_, _ = w.Write([]byte(`{"result":"success"}`))
+		default:
+			id, name := "x", "example"
+			if tt.changedID {
+				id = "updated"
+			}
+			_ = json.NewEncoder(w).Encode(api.HaproxyResolver{Id: &id, Name: &name})
+		}
+	}))
+	defer server.Close()
+	client, err := api.NewClientWithResponses(server.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := &resolverResource{client: client}
+	s := resolverSchema(t, r)
+	model := resolverModel{ID: types.StringValue("x"), Name: types.StringValue("example"),
+		Server: types.StringNull(), Port: types.StringNull()}
+	state := tfsdk.State{Schema: s}
+	if diags := state.Set(context.Background(), model); diags.HasError() {
+		t.Fatal(diags)
+	}
+	var gotError bool
+	switch tt.operation {
+	case "create":
+		model.ID = types.StringUnknown()
+		model.Server, model.Port = types.StringUnknown(), types.StringUnknown()
+		resp := resource.CreateResponse{State: tfsdk.State{Schema: s}}
+		r.Create(context.Background(), resource.CreateRequest{Plan: resolverPlan(t, s, model)}, &resp)
+		gotError = resp.Diagnostics.HasError()
+		var retained resolverModel
+		if diags := resp.State.Get(context.Background(), &retained); diags.HasError() {
+			t.Fatal(diags)
+		}
+		if retained.ID.ValueString() != "x" || !retained.Server.IsNull() || !retained.Port.IsNull() {
+			t.Fatalf("created ID was not retained: %#v", retained)
+		}
+	case "update":
+		resp := resource.UpdateResponse{State: state}
+		r.Update(context.Background(), resource.UpdateRequest{Plan: resolverPlan(t, s, model), State: state}, &resp)
+		gotError = resp.Diagnostics.HasError()
+		var retained resolverModel
+		if diags := resp.State.Get(context.Background(), &retained); diags.HasError() {
+			t.Fatal(diags)
+		}
+		wantID := "x"
+		if tt.changedID {
+			wantID = "updated"
+		}
+		if retained.ID.ValueString() != wantID || retained.Name != model.Name ||
+			retained.Server != model.Server || retained.Port != model.Port {
+			t.Fatal("failed update did not preserve the latest ID and prior attributes")
+		}
+	case "read":
+		resp := resource.ReadResponse{State: state}
+		r.Read(context.Background(), resource.ReadRequest{State: state}, &resp)
+		gotError = resp.Diagnostics.HasError()
+		if resp.State.Raw.IsNull() != tt.wantAbsent {
+			t.Fatalf("state absent = %t, want %t", resp.State.Raw.IsNull(), tt.wantAbsent)
+		}
+	case "delete":
+		resp := resource.DeleteResponse{State: state}
+		r.Delete(context.Background(), resource.DeleteRequest{State: state}, &resp)
+		gotError = resp.Diagnostics.HasError()
+	}
+	if gotError != tt.wantError {
+		t.Fatalf("error = %t, want %t", gotError, tt.wantError)
+	}
+	if tt.operation != "read" && applies != 1 {
+		t.Fatalf("apply count = %d, want 1", applies)
 	}
 }
 
@@ -236,5 +266,10 @@ func TestResolverCreateStopsWhenStateCannotBePersisted(t *testing.T) {
 	r.Create(context.Background(), resource.CreateRequest{Plan: resolverPlan(t, validSchema, model)}, &resp)
 	if !resp.Diagnostics.HasError() || applies != 0 {
 		t.Fatalf("state conversion diagnostics %v, apply count %d", resp.Diagnostics, applies)
+	}
+	update := resource.UpdateResponse{State: tfsdk.State{Schema: invalidStateSchema}}
+	r.finishUpdate(context.Background(), model, "updated", &update)
+	if !update.Diagnostics.HasError() || applies != 0 {
+		t.Fatalf("update persistence diagnostics %v, apply count %d", update.Diagnostics, applies)
 	}
 }

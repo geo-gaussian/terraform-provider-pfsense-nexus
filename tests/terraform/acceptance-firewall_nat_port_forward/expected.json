@@ -1,0 +1,18 @@
+{
+	"disabled": true,
+	"interface": "wan",
+	"ipprotocol": "inet",
+	"protocol": "tcp",
+	"filter_rule_association": "",
+	"source": { "type": "any" },
+	"destination": {
+		"type": "address",
+		"address": "192.0.2.20/32",
+		"port": "40000"
+	},
+	"target": {
+		"type": "address",
+		"address": "198.51.100.20",
+		"port": "40001"
+	}
+}

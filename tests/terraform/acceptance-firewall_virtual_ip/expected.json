@@ -1,0 +1,5 @@
+{
+	"mode": "other",
+	"interface": "wan",
+	"subnet": "192.0.2.254/32"
+}

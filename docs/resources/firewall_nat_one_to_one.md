@@ -2,19 +2,27 @@
 
 Manages a one-to-one NAT rule.
 
-!> Experimental: mutations and reloads have only been tested against mock
-servers. Appliance behaviour and compatibility remain unverified.
+!> Experimental: a disabled-rule lifecycle, including replacement, import and
+out-of-band deletion, passed on a disposable pfSense Plus 26.07.2 AWS appliance.
+Active translation, filter reload completion and compatibility with other
+appliance versions remain unverified.
 
 ## 🧪 Example Usage
 
 ```terraform
 resource "pfsense_firewall_nat_one_to_one" "example" {
   interface = "wan"
+  disabled  = true
   external = {
     address = "198.51.100.10"
+    type    = "address"
+  }
+  source = {
+    address = "192.0.2.10/32"
+    type    = "address"
   }
   destination = {
-    address = "192.0.2.10"
+    type = "any"
   }
   descr = "One-to-one NAT example"
 }

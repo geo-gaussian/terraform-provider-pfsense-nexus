@@ -2,8 +2,10 @@
 
 Manages a packet-flow exporter.
 
-!> Experimental: mutations and reloads have only been tested against mock
-servers. Appliance behaviour and compatibility remain unverified.
+!> Experimental: a disabled-exporter lifecycle targeting loopback, including
+in-place update, import and out-of-band deletion, passed on a disposable pfSense
+Plus 26.07.2 AWS appliance. Active flow export, filter reload completion and
+compatibility with other appliance versions remain unverified.
 
 ## 🧪 Example Usage
 
@@ -14,7 +16,7 @@ resource "pfsense_firewall_pflow_exporter" "collector" {
   srcport = 2055
   dst     = "198.51.100.20"
   dstport = 2055
-  proto   = "udp"
+  proto   = "10"
   descr   = "Flow collector"
 }
 ```

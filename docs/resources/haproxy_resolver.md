@@ -6,11 +6,15 @@ configuration, including changes staged outside Terraform.
 If applying fails after a write, inspect the HAProxy configuration and apply
 it manually before retrying. Terraform refresh does not retry the apply.
 
-!> This resource has only been tested against mock servers. Appliance
-behaviour and compatibility remain unverified.
+!> Experimental: create, read, update, import, out-of-band deletion and destroy
+passed on a disposable pfSense Plus 26.07.2 AWS appliance with HAProxy configured.
+Resolver discovery also passed. DNS resolution through the test resolver and
+compatibility with other appliance versions remain unverified.
 
-Discovery of a configured resolver passed on a disposable pfSense Plus 26.07.2
-AWS appliance. This does not verify the resource's complete Terraform lifecycle.
+Nexus changes the resolver ID when its configuration changes. The provider
+retains the returned ID before applying and verifying the update, and allows
+the resource identity to change. If applying fails, the latest ID is retained
+for subsequent refresh and cleanup.
 
 ## 🧪 Example Usage
 
