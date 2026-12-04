@@ -1,5 +1,7 @@
 # 🧭 pfsense_interface_statistics_widget (Data Source)
 
+[![Read: Limited verification](https://img.shields.io/badge/Read-Limited_verification-yellow)](https://github.com/geo-gaussian/terraform-provider-pfsense-nexus/blob/main/DEVELOPMENT.md#acceptance-data-source-interface-statistics-widget)
+
 Reads packet, byte, error, and collision counts for configured interfaces.
 
 ## 🧪 Example Usage

@@ -24,6 +24,10 @@ a VPN handshake and filter reload completion were not tested. Do not use these
 resources on a production firewall. Verify API behaviour, compatibility and
 recovery in an isolated environment first.
 
+See the [acceptance inventory by domain](DEVELOPMENT.md#acceptance-coverage)
+for operation statuses, assertion scope and blocked cases. Reference-page
+badges link to the same evidence; they are not latest-run CI indicators.
+
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the component and request lifecycle
 overview.
 

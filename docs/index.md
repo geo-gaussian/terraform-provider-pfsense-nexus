@@ -20,6 +20,10 @@ queues, a VPN handshake and filter reload completion were not tested.
 Compatibility with other appliance versions remains unverified. Do not use
 these resources on a production firewall.
 
+The [acceptance inventory by domain](https://github.com/geo-gaussian/terraform-provider-pfsense-nexus/blob/main/DEVELOPMENT.md#acceptance-coverage)
+separates resources, data sources and lists. Reference-page operation badges
+link to its reviewed evidence and limitations, not the latest CI run.
+
 Terraform 1.8 or later is required; WireGuard ephemeral key generation requires
 Terraform 1.10 or later, and list-resource discovery requires 1.14 or later.
 

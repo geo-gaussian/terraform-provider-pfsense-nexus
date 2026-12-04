@@ -1,5 +1,12 @@
 # 🧭 pfsense_firewall_rule (Resource)
 
+[![Create: Not tested](https://img.shields.io/badge/Create-Not_tested-lightgrey)](https://github.com/geo-gaussian/terraform-provider-pfsense-nexus/blob/main/DEVELOPMENT.md#acceptance-resource-firewall-rule)
+[![Read: Not tested](https://img.shields.io/badge/Read-Not_tested-lightgrey)](https://github.com/geo-gaussian/terraform-provider-pfsense-nexus/blob/main/DEVELOPMENT.md#acceptance-resource-firewall-rule)
+[![Update: Not tested](https://img.shields.io/badge/Update-Not_tested-lightgrey)](https://github.com/geo-gaussian/terraform-provider-pfsense-nexus/blob/main/DEVELOPMENT.md#acceptance-resource-firewall-rule)
+[![Delete: Not tested](https://img.shields.io/badge/Delete-Not_tested-lightgrey)](https://github.com/geo-gaussian/terraform-provider-pfsense-nexus/blob/main/DEVELOPMENT.md#acceptance-resource-firewall-rule)
+[![Import: Not tested](https://img.shields.io/badge/Import-Not_tested-lightgrey)](https://github.com/geo-gaussian/terraform-provider-pfsense-nexus/blob/main/DEVELOPMENT.md#acceptance-resource-firewall-rule)
+[![Discovery: Blocked](https://img.shields.io/badge/Discovery-Blocked-red)](https://github.com/geo-gaussian/terraform-provider-pfsense-nexus/blob/main/DEVELOPMENT.md#acceptance-list-firewall-rule)
+
 Manages a firewall filter rule on an interface.
 
 !> Experimental: mutations and reloads have only been tested against mock

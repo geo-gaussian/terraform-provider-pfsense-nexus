@@ -1,5 +1,7 @@
 # 🧭 pfsense_dhcp_leases (Data Source)
 
+[![Read: Limited verification](https://img.shields.io/badge/Read-Limited_verification-yellow)](https://github.com/geo-gaussian/terraform-provider-pfsense-nexus/blob/main/DEVELOPMENT.md#acceptance-data-source-dhcp-leases)
+
 Reads current DHCP leases, including client identifiers and network addresses.
 The JSON result is marked sensitive.
 

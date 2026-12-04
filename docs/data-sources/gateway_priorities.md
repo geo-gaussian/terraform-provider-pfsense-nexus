@@ -1,5 +1,7 @@
 # 🧭 pfsense_gateway_priorities (Data Source)
 
+[![Read: Limited verification](https://img.shields.io/badge/Read-Limited_verification-yellow)](https://github.com/geo-gaussian/terraform-provider-pfsense-nexus/blob/main/DEVELOPMENT.md#acceptance-data-source-gateway-priorities)
+
 Reads configured gateways and their priority labels.
 
 ## 🧪 Example Usage

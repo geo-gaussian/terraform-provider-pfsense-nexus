@@ -1,5 +1,7 @@
 # 🧭 pfsense_firewall_aliases (Data Source)
 
+[![Read: Limited verification](https://img.shields.io/badge/Read-Limited_verification-yellow)](https://github.com/geo-gaussian/terraform-provider-pfsense-nexus/blob/main/DEVELOPMENT.md#acceptance-data-source-firewall-aliases)
+
 Reads metadata for user-defined firewall aliases on the controller's local
 firewall. This data source does not write firewall configuration or request a
 reload. Authentication may create a session or audit record.

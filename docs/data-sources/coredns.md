@@ -1,5 +1,7 @@
 # 🧭 pfsense_coredns (Data Source)
 
+[![Read: Limited verification](https://img.shields.io/badge/Read-Limited_verification-yellow)](https://github.com/geo-gaussian/terraform-provider-pfsense-nexus/blob/main/DEVELOPMENT.md#acceptance-data-source-coredns)
+
 Reads the CoreDNS configuration. A basic read passed on a disposable pfSense
 Plus 26.07.2 AWS appliance; broader behaviour and other versions remain unverified.
 

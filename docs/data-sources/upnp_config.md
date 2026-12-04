@@ -1,5 +1,7 @@
 # 🧭 pfsense_upnp_config (Data Source)
 
+[![Read: Limited verification](https://img.shields.io/badge/Read-Limited_verification-yellow)](https://github.com/geo-gaussian/terraform-provider-pfsense-nexus/blob/main/DEVELOPMENT.md#acceptance-data-source-upnp-config)
+
 Reads UPnP and NAT-PMP service settings and access rules.
 
 Reading explicitly configured interfaces with UPnP and NAT-PMP disabled passed

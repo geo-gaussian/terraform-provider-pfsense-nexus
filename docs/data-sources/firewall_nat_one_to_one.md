@@ -1,5 +1,7 @@
 # 🧭 pfsense_firewall_nat_one_to_one (Data Source)
 
+[![Read: Limited verification](https://img.shields.io/badge/Read-Limited_verification-yellow)](https://github.com/geo-gaussian/terraform-provider-pfsense-nexus/blob/main/DEVELOPMENT.md#acceptance-data-source-firewall-nat-one-to-one)
+
 Reads configured one-to-one NAT rules.
 
 ## 🧪 Example Usage

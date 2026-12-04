@@ -1,5 +1,7 @@
 # 🧭 pfsense_host_interfaces (Data Source)
 
+[![Read: Limited verification](https://img.shields.io/badge/Read-Limited_verification-yellow)](https://github.com/geo-gaussian/terraform-provider-pfsense-nexus/blob/main/DEVELOPMENT.md#acceptance-data-source-host-interfaces)
+
 Reads host network interfaces available to pfSense.
 
 ## 🧪 Example Usage
