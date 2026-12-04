@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing version tag to release
+        description: New version tag to create from main
         required: true
         type: string
 
@@ -15,19 +15,18 @@ jobs:
   resolve:
     runs-on: ubuntu-latest
     outputs:
-      commit: ${{ steps.tag.outputs.commit }}
+      commit: ${{ steps.commit.outputs.commit }}
     steps:
       - name: Check out workflow revision
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
-          persist-credentials: false
 
-      - name: Resolve release tag
-        id: tag
+      - name: Select current main commit
+        id: commit
         env:
           RELEASE_TAG: ${{ inputs.tag }}
-        run: scripts/resolve-release-tag.sh
+        run: scripts/select-release-commit.sh
 
   validate:
     needs: resolve
@@ -56,7 +55,13 @@ jobs:
           ref: ${{ needs.resolve.outputs.commit }}
           fetch-depth: 0
           path: release
-          persist-credentials: false
+
+      - name: Create or resume release tag
+        working-directory: release
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+          EXPECTED_COMMIT: ${{ needs.resolve.outputs.commit }}
+        run: ../scripts/create-release-tag.sh
 
       - name: Verify release tag still points to the validated commit
         working-directory: release

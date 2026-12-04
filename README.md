@@ -397,8 +397,8 @@ changes.
 The quality assurance CI workflow runs build, lint, and tests on pushes and pull
 requests. Preparing a signed **draft** GitHub release is a separate manual
 workflow; pushing a tag does not create a release. The release workflow reruns
-all three checks on the tagged commit before creating the draft. It does not
-publish the draft automatically. Before tagging:
+all three checks on the selected `main` commit before creating its tag and
+the draft. It does not publish the draft automatically. Before releasing:
 
 1. Register the GPG signing public key in the Terraform Registry. Configure
    the GitHub Actions secrets `GPG_PRIVATE_KEY` and `GPG_PASSPHRASE`; never commit
@@ -406,10 +406,15 @@ publish the draft automatically. Before tagging:
 2. Verify the release documentation and experimental warnings, and ensure the
    intended commit has passed checks. The workflow builds Linux, macOS, Windows,
    and FreeBSD packages for AMD64 and ARM64.
-3. Push a new version tag, then run **Prepare release** from GitHub Actions
-   using that existing tag as input. Review the draft release and its signed
-   checksums before publishing it. Do not replace assets of an already published
-   release.
+3. Run **Prepare release** from the `main` branch in GitHub Actions, providing
+   a new version tag. After validation, the workflow checks `main` immediately
+   before creating the tag and never overwrites an existing tag. The check and
+   tag push are not atomic, so avoid merging while preparing a release. If a
+   later step fails, re-run the failed jobs in the same workflow run to reuse
+   its tag; a new run will reject it. If a draft already contains uploaded
+   assets, remove conflicting draft assets before retrying. Review the draft
+   release and its signed checksums before publishing it. Do not replace assets
+   of an already published release.
 4. Register the repository in the Terraform Registry, or let its webhook ingest
    later published releases. After ingestion, test `terraform init` in a fresh
    directory without development overrides.

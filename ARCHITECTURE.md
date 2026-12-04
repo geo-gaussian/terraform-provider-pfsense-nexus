@@ -205,12 +205,14 @@ requests, tag pushes and reusable release validation run neither badge job.
 
 ## 📦 Release flow
 
-The manual release workflow resolves an existing version tag to a commit and
-reruns build, lint, and tests on that commit. After validation, it verifies the
-tag still identifies the same commit. GoReleaser builds platform packages,
-signs the checksums, and creates a draft GitHub release. A maintainer reviews
-and publishes the draft. The provider must
-be registered separately in the Terraform Registry; its webhook ingests
+The manual release workflow selects the current `main` commit and reruns build,
+lint, and tests on it. After validation, it checks that `main` has not changed,
+creates the requested tag without overwriting existing tags, and verifies that
+the tag identifies the validated commit. The check and tag push are not atomic.
+A retry in the same workflow run can reuse its own tag. GoReleaser builds
+platform packages, signs the checksums, and creates a draft GitHub release. A
+maintainer reviews and publishes the draft. The provider must be registered
+separately in the Terraform Registry; its webhook ingests
 subsequent published releases. Release signing keys and passphrases are kept in
 GitHub Actions secrets, not in the repository.
 
