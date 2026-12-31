@@ -45,7 +45,7 @@ features and limitations.
 - Use two-space indentation in Markdown and preserve rendered list and code
   block structure.
 - Write project documentation in British English.
-- Follow the repository's cspell configuration and update documentation when
+- Follow the repository's spelling configuration and update documentation when
   behaviour or development workflows change.
 - Keep examples free of credentials and other sensitive information.
 - Acceptance documentation updates are encouraged when provider capabilities

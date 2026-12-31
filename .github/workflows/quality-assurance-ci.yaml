@@ -310,3 +310,6 @@ jobs:
         uses: actions/deploy-pages@v5
         with:
           artifact_name: ${{ needs.coverage.outputs.artifact_name }}
+
+  spelling:
+    uses: geo-gaussian/panini/.github/workflows/check-spelling.yaml@v0.3.0

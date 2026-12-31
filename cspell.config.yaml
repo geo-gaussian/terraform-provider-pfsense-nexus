@@ -1,27 +1,9 @@
-version: "0.2"
-language: en-GB
+version: '0.2'
 
 ignorePaths:
-  - .git
-  - node_modules
-  - "**/go.sum"
-  - "**/go.mod"
-  - "**/pnpm-lock.yaml"
-  - "**/*.png"
-  - pnpm-lock.yaml
   - docs/nexus.openapi.yaml
-  - "**/*_gen.go"
-
-files:
-  - "**/*.go"
-  - "**/*.json"
-  - "**/*.md"
-  - "**/*.sh"
-  - "**/*.tf"
-  - "**/*.ts"
-  - "**/*.txt"
-  - "**/*.yaml"
-  - "**/*.yml"
+  - '**/*.png'
+  - '**/*_gen.go'
 
 dictionaryDefinitions:
   - name: project-terms
@@ -30,93 +12,27 @@ dictionaryDefinitions:
 
 dictionaries:
   - project-terms
-  - go
-  - softwareTerms
-  - filetypes
-  - en_GB
+
+# Preserve API fields and artefact descriptors used by the provider domain.
+# cspell:disable
+ignoreRegExpList:
+  - '/\bcolor/g'
+  - '/\bartifact/g'
+# cspell:enable
 
 words:
   - eastus
-  - Terraform
   - parametric
   - recompute
   - STEP
-  - JSON
-  - YAML
   - YAPF
   - precommit
   - repo
   - repos
   - linting
   - lint
-  - CLI
   - gsub
 
 ignoreWords:
   - todo
   - FIXME
-
-overrides:
-  - filename: "**/.gitignore"
-    includeRegExpList:
-      - "/#.*/"
-  - filename:
-      - ".github/skills/speckit-*/**"
-      - ".specify/templates/*"
-      - ".specify/workflows/speckit/**"
-    language: "en-GB"
-    words:
-      # cspell:disable
-      - TKTK
-      - Measurability
-      - pycache
-      - venv
-      - rlib
-      - autom
-      - swiftpm
-      - Rproj
-      - Ruserdata
-      - renv
-      - tfstate
-      - tfvars
-      - kubeconfig
-      - parallelizable
-      - unparseable
-      - isinstance
-      - RSTART
-      - RLENGTH
-      - lexists
-      - TMPL
-      - runpy
-      - strat
-      - uncollapsed
-      - isalpha
-      - isdecimal
-      - shlex
-      - pytest
-      - TXXX
-      - alquimia
-      # cspell:enable
-  - filename: ".specify/scripts/**"
-    language: "en-GB,en-US"
-    words:
-      # cspell:disable
-      - behavior
-      - honor
-      - unparseable
-      - isinstance
-      - RSTART
-      - RLENGTH
-      - lexists
-      - TMPL
-      - runpy
-      - strat
-      - uncollapsed
-      - isalpha
-      - isdecimal
-      - shlex
-      # cspell:enable
-
-allowCompoundWords: true
-useGitignore: true
-enableGlobDot: true
