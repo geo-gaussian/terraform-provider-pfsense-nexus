@@ -8,7 +8,7 @@
 	},
 	"scripts": {
 		"lint": "node scripts/lint-budget.ts pnpm run lint:checks",
-		"lint:checks": "pnpm run lint:lines && pnpm run lint:size && pnpm run lint:inline && pnpm run lint:editorconfig && pnpm run lint:format && pnpm run lint:types && pnpm run lint:python && pnpm run lint:cspell && pnpm run lint:go",
+		"lint:checks": "pnpm run lint:lines && pnpm run lint:size && pnpm run lint:inline && pnpm run lint:editorconfig && pnpm run lint:format && pnpm run lint:types && pnpm run lint:python && pnpm run lint:go",
 		"lint:staged": "node scripts/lint-budget.ts pnpm run lint:staged:checks",
 		"lint:staged:checks": "pnpm run lint:lines:staged && pnpm run lint:size:staged",
 		"lint:lines": "go run ./tools/linecheck",
@@ -20,7 +20,6 @@
 		"lint:format": "prettier --check '**/*.{js,ts,json,sh}' .githooks/pre-commit",
 		"lint:types": "tsc --noEmit",
 		"lint:python": "node scripts/format-python.ts --check",
-		"lint:cspell": "cspell --config cspell.config.yaml --no-progress --no-must-find-files \"**/*\"",
 		"lint:go": "sh scripts/check-go-format.sh && go vet ./...",
 		"format": "pnpm run format:prettier && pnpm run format:python",
 		"format:prettier": "prettier --write '**/*.{js,ts,json,sh}' .githooks/pre-commit",
@@ -31,7 +30,6 @@
 	},
 	"devDependencies": {
 		"@types/node": "26.6.10",
-		"cspell": "10.5.2",
 		"editorconfig-checker": "7.0.0",
 		"prettier": "3.10.1",
 		"prettier-plugin-sh": "0.20.2",

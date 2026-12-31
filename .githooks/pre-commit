@@ -6,3 +6,7 @@ echo "Running pre-commit checks..."
 pnpm run lint:staged
 pnpm run lint
 pnpm run test
+
+if command -v panini > /dev/null 2>&1; then
+	panini check --root .
+fi
