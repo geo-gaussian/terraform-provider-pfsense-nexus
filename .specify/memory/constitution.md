@@ -16,7 +16,7 @@ All pfSense HTTP requests MUST use the configured `NexusClient.DoRequest` path. 
 
 Every change to provider behaviour MUST include focused tests for the changed behaviour, including success, validation, API failure, malformed-response, state-preservation and out-of-band deletion paths. Tests MUST assert state, outputs and diagnostics rather than merely execute lines.
 
-Contributors MUST run `pnpm run coverage` and compare the unit statement-coverage ratio with the base revision using the same tooling and coverage rules. A change MUST NOT lower coverage unless its pull request explains the cause, impact and risk mitigation and receives explicit reviewer approval. Compare ratios when statement totals differ. Mock-server evidence MUST NOT be presented as live appliance compatibility, and untested or blocked cases MUST be reported honestly.
+Contributors MUST run `pnpm run coverage` and maintain 100% statement coverage for all owned handwritten behavioural Go code. Generated Go files and the coverage reporting tool itself are the only excluded Go sources. The coverage gate MUST fail below 100%; pull requests MUST NOT lower or bypass it. Mock-server evidence MUST NOT be presented as live appliance compatibility, and untested or blocked cases MUST be reported honestly.
 
 ### 📐 IV. Deterministic and Reversible Design
 
