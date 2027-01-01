@@ -1,126 +1,55 @@
 # 🏛️ pfSense Nexus Provider Constitution
 
-## 🧭 Core Principles
+## 🧱 Core Principles
 
-### 🧱 I. Contract-Faithful Provider
+### 🛡️ I. Safety First
 
-Provider behaviour MUST match the Nexus API contract in `docs/nexus.openapi.yaml`.
-Review request paths, methods, payloads, response handling, and endpoint side effects
-before implementation. This keeps Terraform state and appliance behaviour aligned.
+Provider behaviour MUST match the Nexus API contract in `docs/nexus.openapi.yaml`. Review request paths, methods, payloads, response handling and endpoint side effects before implementation so Terraform state and appliance behaviour remain aligned. Every managed resource MUST implement its applicable lifecycle methods and import behaviour. Reads MUST handle out-of-band deletion without an error diagnostic, writes MUST verify success, and operations that stage changes MUST trigger their required apply or reload operation after create, update and delete.
 
-### 🧱 II. Safe and Complete Terraform Lifecycles
+Any field holding keys, passwords, PSKs or tokens (`private_key`, `privatekey`, `private_key_clamped`, `preshared_key`, `presharedkey`, `password`, `tls_key`) MUST be marked `Sensitive: true`. When a read masks or omits a secret, it MUST retain the prior state value. Secrets and credentials MUST NOT appear in logs, fixtures, examples or generated documentation.
 
-Every managed resource MUST implement its applicable lifecycle methods and import
-behaviour. Reads MUST handle out-of-band deletion without an error diagnostic, and
-write operations MUST verify success. When an API masks or omits a secret, reads
-MUST retain its prior state value. Fields containing secrets MUST be marked
-sensitive.
+### 🧩 II. Testable Seams
 
-### 🧱 III. Regression Tests and Coverage
+All pfSense HTTP requests MUST use the configured `NexusClient.DoRequest` path. Generated API clients and custom Terraform lifecycle logic MUST remain distinct: regeneration MUST preserve custom resource and data-source code and registration. Keep HTTP, conversion and lifecycle boundaries injectable and testable with mock servers and provider-protocol tests; no test path may silently bypass production error handling. Pass command arguments separately and avoid embedding programs in commands, workflows or source fixtures.
 
-Every change to provider behaviour MUST include focused tests for the changed
-behaviour, including relevant success, validation, API failure, malformed-response,
-and state-preservation paths. Tests MUST assert outcomes and diagnostics rather
-than merely execute lines.
+### ✅ III. Evidence Over Assertion (NON-NEGOTIABLE)
 
-Contributors MUST run `pnpm run coverage` and compare the reported unit
-statement-coverage ratio with the base revision using the same tooling and
-coverage rules. A change MUST NOT lower coverage unless its pull request gives
-a clear justification for the decrease and receives explicit reviewer
-approval. When statement totals differ, compare ratios rather than covered
-counts alone. The command does not enforce this comparison, so the pull request
-MUST report both values and include any required justification.
+Every change to provider behaviour MUST include focused tests for the changed behaviour, including success, validation, API failure, malformed-response, state-preservation and out-of-band deletion paths. Tests MUST assert state, outputs and diagnostics rather than merely execute lines.
 
-When a defensive error path cannot be reached through a valid Terraform schema,
-isolate the conversion boundary so the error behaviour can be tested without
-weakening production error handling. Coverage is a regression guard, not a
-substitute for meaningful assertions.
+Contributors MUST run `pnpm run coverage` and maintain 100% statement coverage for all owned handwritten behavioural Go code. Generated Go files and the coverage reporting tool itself are the only excluded Go sources. The coverage gate MUST fail below 100%; pull requests MUST NOT lower or bypass it. Mock-server evidence MUST NOT be presented as live appliance compatibility, and untested or blocked cases MUST be reported honestly.
 
-### 🧱 IV. Explicit API and Code-Generation Boundaries
+### 📐 IV. Deterministic and Reversible Design
 
-All pfSense HTTP requests MUST use the configured `NexusClient.DoRequest` path.
-Generated API clients and custom Terraform lifecycle logic MUST remain distinct;
-regeneration MUST preserve custom resource and data-source code and registration.
-Operations that stage changes MUST trigger their required apply or reload operation
-after create, update, and delete.
+Code generation from the OpenAPI contract MUST be reproducible and MUST preserve custom resource and data-source logic. Lifecycle operations MUST be explicit and reversible where the API permits: staged endpoint changes trigger their apply or reload operation, masked secrets retain prior state, and out-of-band deletion clears managed state cleanly. Use the repository's pinned generators and tooling; do not make unrelated generated-file or dependency changes.
 
-### 🧱 V. Honest Documentation and Compatibility
+### ⚙️ V. Technology and Platform Constraints
 
-Project documentation MUST use British English and describe tested behaviour
-accurately. Mock-server evidence MUST NOT be presented as live appliance
-compatibility. Documented examples MUST contain no credentials or other sensitive
-values.
+The provider is a Go module with pnpm-managed repository tooling. The `.npmrc` disables installation scripts; do not override that protection and run project scripts explicitly with `pnpm run`. Project-owned shell scripts MUST use POSIX shell syntax and `#!/bin/sh`. The repository enforces line-length and file/function-size budgets through its lint commands; individual warnings MUST be reported and three or more warnings across lint commands MUST block commits and merges. Any exception MUST identify the exact file or function, explain the rationale and receive project review.
 
-Contributors SHOULD update domain-grouped acceptance tables and per-document
-operation badges when new provider capabilities or added, changed, or excluded
-tests alter the documented evidence. Within each domain, keep resources, data
-sources, and list resources in separate, compact tables; describe ephemeral
-operations separately where applicable.
+### ♻️ VI. DRY (Don't Repeat Yourself)
 
-Acceptance status MUST describe the evidence actually obtained: distinguish
-live verification, limited verification, blocked cases, untested operations,
-and tested replacement behaviour. A successful empty discovery query or
-valid-JSON read MUST NOT imply populated-result or full semantic verification.
-Record configuration limitations, prerequisites, test references, and the
-tested appliance version.
+Schema, API client generation, lifecycle helpers, validation and test fixtures MUST each have one canonical home. Do not duplicate HTTP paths, conversion rules, lifecycle patterns or validation logic across resources; reuse generated clients, shared helpers and the configured request seam. Follow `AGENTS.md` for repository-specific implementation patterns and avoid unrelated generated-file changes.
 
-Updating the inventory and badges is recommended to make coverage gaps and
-limitations easy to find. It is not an additional CI, commit, or merge gate;
-existing documentation-accuracy, testing, and coverage requirements still apply.
+### 🧭 VII. KISS (Keep It Simple and Straightforward)
 
-## 📋 Additional Engineering Constraints
+Prefer direct, explicit Go code and native Terraform lifecycle behaviour over unnecessary abstraction or new dependencies. Keep hand-written production files at or below 500 physical lines and functions at or below 80 lines; test files at or below 600 lines and functions at or below 150 lines. Warnings begin above 350 lines per production file, 40 lines per production function, 500 lines per test file and 100 lines per test function. Complexity and exceptions MUST be justified in review.
 
-- Project-owned shell scripts MUST use POSIX shell syntax and `#!/bin/sh`.
-- Executable programs and reusable test fixtures MUST live in standalone files;
-  do not embed programs in shell commands, workflow blocks, or other languages.
-- Follow `AGENTS.md` for detailed implementation constraints, secret-handling
-  rules, and repository-specific conventions.
-- Use the repository's pinned generators and tooling; do not make unrelated
-  generated-file or dependency changes.
-- Hand-written production files MUST NOT exceed 500 physical lines and their
-  functions MUST NOT exceed 80 physical lines. Exceeding 350 lines per file or
-  40 lines per function MUST produce a warning.
-- Test files MUST NOT exceed 600 physical lines and their functions, including
-  helpers, MUST NOT exceed 150 physical lines. Exceeding 500 lines per file or
-  100 lines per function MUST produce a warning.
-- Count comments and blank lines. Count a function from its declaration through
-  its closing brace, including nested closures. Generated code, fixtures,
-  lockfiles, and API specifications are excluded from these size limits.
-- Any exception for hand-written code MUST identify the specific file or
-  function, explain its rationale, and receive project review.
+### 🌱 VIII. YAGNI (You Aren't Gonna Need It)
 
-## 📋 Quality Workflow and Gates
+Implement only provider resources and data sources required by the reviewed OpenAPI contract, acceptance scope and specifications. Do not add speculative endpoints, options, resources or compatibility layers without an identified requirement and test plan. Future capabilities belong in issues, specifications or the compatibility inventory until implemented and verified.
 
-- Spec Kit implementation plans MUST include a Constitution Check that covers
-  the principles above. Behaviour-changing work MUST include test tasks even
-  when a generic Spec Kit template describes tests as optional.
-- Before completion, run `pnpm run coverage`, compare its report with the base
-  revision, and run `pnpm run lint`. Any coverage decrease MUST have a
-  documented justification and explicit reviewer approval.
-- Run `go test -race ./...` when the coverage command has not already run it.
-- Review tests for meaningful assertions, representative error cases, and
-  absence of dependence on a live appliance.
-- Spec Kit plans and tasks SHOULD include a review of the affected acceptance
-  inventory rows and operation badges when capabilities or test evidence change.
-  Reviewers SHOULD encourage these updates without treating an omitted inventory
-  refresh as a new blocking quality gate.
-- File and function size errors MUST prevent commits and merges. Individual
-  warnings MUST be reported, and three or more warnings across lint commands
-  MUST prevent commits and merges. Warning-producing lint tools MUST use a
-  recognised warning format or an adapter so their warnings are counted.
-- Any intentional exception MUST be documented in the change and approved
-  through project review; exceptions MUST NOT silently lower coverage.
+### 📋 IX. Contract-Faithful Provider and Honest Documentation
 
-## ⚖️ Governance
+Project documentation MUST use British English and describe tested behaviour accurately. Documented examples MUST contain no credentials or sensitive values. Within each domain, keep resources, data sources and list resources in separate compact tables; describe ephemeral operations separately where applicable. Acceptance status MUST describe the evidence actually obtained: distinguish live verification, limited verification, blocked cases, untested operations and tested replacement behaviour. A successful empty discovery query or valid-JSON read MUST NOT imply populated-result or full semantic verification. Record configuration limitations, prerequisites, test references and the tested appliance version.
 
-This constitution governs project decisions and takes precedence over generic
-Spec Kit guidance when they conflict. Amendments MUST be made through review,
-include a rationale, and update the version and amendment date.
+Reviewing and updating affected acceptance inventory rows and operation badges is encouraged when provider capabilities or test evidence change; it is not an additional blocking gate beyond the existing documentation-accuracy, security, testing and coverage obligations.
 
-Use semantic versioning for this constitution: MAJOR for incompatible principle
-changes, MINOR for new principles or materially expanded requirements, and PATCH
-for clarifications that do not change obligations. Reviewers MUST check proposed
-changes against these principles and the current `AGENTS.md` and `DEVELOPMENT.md`
-guidance.
+## ⚖️ Governance and Amendment Rules
 
-**Version**: 2.1.0 | **Ratified**: 2026-11-26 | **Last Amended**: 2026-12-04
+This constitution governs how work is done in this repository; the BRD and reviewed specifications govern required behaviour. `AGENTS.md`, `DEVELOPMENT.md` and `CONTRIBUTING.md` provide day-to-day guidance and MUST remain consistent with this document. Generic Spec Kit, ticket, pull-request, style and quality-check procedures live in those documents and the `sdd-template` conventions rather than being duplicated here.
+
+Merge authority rests with the maintainer. Agents and automation MUST open a pull request and stop there: passing checks make a pull request ready for review, not complete. Agents MUST NOT merge, squash, rebase or otherwise land a pull request, and MUST NOT push to the default branch unless the maintainer explicitly authorises it.
+
+Amendments MUST be proposed by pull request against `.specify/memory/constitution.md`, reviewed and ratified by the maintainer. Version numbers follow semantic versioning: MAJOR for a removed or redefined principle, MINOR for a new principle or materially expanded obligations, and PATCH for clarifications that change no obligation. Every pull request MUST state compliance with these principles and justify any deviation; unresolved violations block merge.
+
+**Version**: 3.0.0 | **Ratified**: 2026-11-26 | **Last Amended**: 2026-12-31

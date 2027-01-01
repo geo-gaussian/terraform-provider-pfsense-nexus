@@ -211,6 +211,13 @@ func run() error {
 		return err
 	}
 	printCoverage(covered, total, unit, api, len(ops))
+	return requireFullCoverage(covered, total)
+}
+
+func requireFullCoverage(covered, total int64) error {
+	if total == 0 || covered != total {
+		return fmt.Errorf("unit statement coverage %d/%d is below the required 100%%", covered, total)
+	}
 	return nil
 }
 

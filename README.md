@@ -321,12 +321,14 @@ produces coverage reports; the default-branch ruleset requires both jobs.
 
 ## 📊 Coverage
 
-Run `pnpm run coverage` to run Go race tests and produce the following files
-under `coverage-report/`:
+Run `pnpm run coverage` to run Go race tests, enforce 100% statement coverage
+for owned handwritten behavioural Go code, and produce the following files under
+`coverage-report/`:
 
 - `unit.out`: Go statement coverage for project Go code, excluding files
-  marked as generated and the coverage reporting tool itself. Inspect it with
-  `go tool cover -func=coverage-report/unit.out` or
+  marked as generated and the coverage reporting tool itself. The coverage
+  command fails unless these included statements reach 100% coverage. Inspect
+  the profile with `go tool cover -func=coverage-report/unit.out` or
   `go tool cover -html=coverage-report/unit.out`.
 - `api-report.md`: every HTTP method and path in the bundled OpenAPI
   specification, with implementation and mock-test evidence where supported.

@@ -94,7 +94,7 @@ sequenceDiagram
     Dev->>Impl: 3. Implement resource lifecycle or custom read-only data source
     Impl->>Client: Route every HTTP request through NexusClient.DoRequest
     Dev->>Test: 4. Add mock HTTP and provider-protocol tests as applicable
-    Test-->>Dev: 5. Compare coverage with the base revision; justify any decrease, then lint
+    Test-->>Dev: 5. Enforce 100% owned unit coverage, then lint
     Test-->>Dev: 6. Review affected acceptance rows and badges (recommended)
 ```
 
@@ -105,14 +105,12 @@ sequenceDiagram
   missing response, state-preservation, and out-of-band deletion paths.
 - Tests MUST assert expected state, outputs, and diagnostics. Do not add tests
   solely to execute statements or weaken runtime checks to improve coverage.
-- Run `pnpm run coverage` and compare its unit statement-coverage ratio with the
-  base revision using the same tooling. Compare ratios when the statement totals
-  differ; a larger covered-statement count alone does not prove coverage did
-  not regress.
-- If coverage decreases, the pull request MUST explain the cause, impact, and
-  risk mitigation, and receive explicit reviewer approval. The command does not
-  enforce this comparison, so report the before-and-after values in the pull
-  request. New or changed behaviour still requires meaningful tests.
+- Run `pnpm run coverage`; it fails unless every owned handwritten behavioural
+  Go file reaches 100% statement coverage. Generated Go files and the coverage
+  reporting tool itself are the only excluded Go sources; do not add new
+  exclusions or bypass the gate.
+- New or changed behaviour still requires meaningful tests; 100% statement
+  coverage is a guardrail, not a substitute for focused assertions.
 - If a defensive error path cannot be reached with a valid Terraform schema,
   isolate its conversion boundary and test the error behaviour without
   weakening production error handling.
@@ -150,8 +148,8 @@ Before marking a resource complete, verify:
 - [ ] Sensitive fields are marked `Sensitive: true`.
 - [ ] Mock HTTP tests cover successful lifecycle behaviour and relevant
   validation, API-error, malformed-response, and secret-preservation paths.
-- [ ] `pnpm run coverage` has been compared with the base revision; any decrease
-  has a reviewed justification. `pnpm run lint` passes.
+- [ ] `pnpm run coverage` passes with 100% owned behavioural statement coverage.
+  `pnpm run lint` passes.
 - [ ] No hardcoded credentials, IPs, or private keys appear in code or examples.
 
 ## 📖 Definition of Done for Any New Data Source
@@ -161,6 +159,6 @@ Before marking a resource complete, verify:
 - [ ] Sensitive or identifying JSON output is marked sensitive; secret material is omitted from status projections where appropriate.
 - [ ] A data-source page exists under `docs/data-sources/`, and mock HTTP tests
   cover the endpoint and relevant failures.
-- [ ] `pnpm run coverage` has been compared with the base revision; any decrease
-  has a reviewed justification. `pnpm run lint` passes, and live appliance
-  compatibility is clearly described as unverified unless tested.
+- [ ] `pnpm run coverage` passes with 100% owned behavioural statement coverage.
+  `pnpm run lint` passes, and live appliance compatibility is clearly described
+  as unverified unless tested.
