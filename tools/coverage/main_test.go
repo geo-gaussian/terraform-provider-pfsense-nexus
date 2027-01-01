@@ -205,3 +205,15 @@ func TestFilterProfile(t *testing.T) {
 		t.Fatal("accepted malformed profile")
 	}
 }
+
+func TestRequireFullCoverage(t *testing.T) {
+	if err := requireFullCoverage(5, 5); err != nil {
+		t.Fatalf("accepted full coverage: %v", err)
+	}
+	if err := requireFullCoverage(4, 5); err == nil {
+		t.Fatal("accepted incomplete coverage")
+	}
+	if err := requireFullCoverage(0, 0); err == nil {
+		t.Fatal("accepted empty coverage")
+	}
+}

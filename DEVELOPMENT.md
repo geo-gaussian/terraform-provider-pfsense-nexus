@@ -2,6 +2,8 @@
 
 These project playbooks supplement [AGENTS.md](AGENTS.md); they are not Spec
 Kit agent skills. Spec Kit's installed skills live in `.github/skills/`.
+Module-owned portable skills are installed under `.agents/skills/` with
+provenance metadata; do not edit those copies locally.
 
 ## 🧩 Keeping programs in standalone files
 
@@ -138,8 +140,7 @@ both lint and tests to pass before merging.
    Trigger the appropriate reload or apply operation when required.
 5. Add focused tests for successful behaviour and relevant validation, API
    failures, malformed responses, and state-preservation behaviour. Run
-   `pnpm run coverage`, compare coverage with the base revision, and run
-   `pnpm run lint`.
+   `pnpm run coverage` and `pnpm run lint`.
 
 ## 🔍 Adding a Read-Only Data Source
 
@@ -157,8 +158,7 @@ both lint and tests to pass before merging.
    identifying information. If secret fields can be safely omitted from a
    status projection, omit them rather than exposing them in state.
 5. Add mock HTTP coverage for successful responses and relevant failure cases.
-   Run `pnpm run coverage`, compare coverage with the base revision, and run
-   `pnpm run lint`.
+   Run `pnpm run coverage` and `pnpm run lint`.
 
 ## 🔐 WireGuard resources and ephemeral keys
 
@@ -204,33 +204,27 @@ Test JSON serialisation, authentication, and HTTP errors without needing a live
 router. See `internal/client/client_test.go` and the existing resource and data
 source tests for the current request paths and mock-server patterns.
 
-## 📊 Preventing Coverage Regressions
+## 📊 Coverage Gate
 
-Run the same coverage command on the base revision and the proposed change:
+Run `pnpm run coverage` to execute the race-enabled Go test suite, produce the
+unit and API reports, and enforce 100% statement coverage for owned handwritten
+behavioural Go code:
 
 ```sh
 pnpm run coverage
 ```
 
-Compare the reported unit statement-coverage ratios, using the same toolchain
-and coverage rules. When the covered or total statement counts differ, compare
-the ratios rather than the covered counts alone. The command runs the
-race-enabled Go test suite and generates the report, but it does not fail when
-coverage decreases.
-
-The proposed change MUST NOT lower coverage without a clear justification in
-the pull request and explicit reviewer approval. Explain the reason for the
-decrease, its impact, and any mitigating tests or safeguards. Report the
-before-and-after coverage values; a successful command exit is not evidence
-that coverage did not regress.
+Generated Go files and `tools/coverage` (the coverage reporting tool itself)
+are excluded. Every other package must reach 100% statement coverage; the
+command fails with a non-zero exit code when coverage is lower. Do not add new
+coverage exclusions or bypass the gate to make a change pass.
 
 Add focused tests for changed behaviour, including applicable success,
 validation, API transport and status errors, malformed or missing responses,
-secret retention, and out-of-band deletion. Assert outcomes and diagnostics;
-do not optimise tests for line execution or remove coverage exclusions to hide
-a regression. When a defensive conversion error cannot be triggered with valid
-Terraform input, isolate the conversion boundary so its error handling can be
-tested without weakening production checks.
+secret retention, and out-of-band deletion. Assert outcomes and diagnostics; do
+not optimise tests for line execution. When a defensive conversion error cannot
+be triggered with valid Terraform input, isolate the conversion boundary so its
+error handling can be tested without weakening production checks.
 
 ## 🧭 Spec Kit Test Requirements
 
