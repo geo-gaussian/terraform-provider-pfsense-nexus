@@ -2,6 +2,8 @@
 
 These project playbooks supplement [AGENTS.md](AGENTS.md); they are not Spec
 Kit agent skills. Spec Kit's installed skills live in `.github/skills/`.
+Module-owned portable skills are installed under `.agents/skills/` with
+provenance metadata; do not edit those copies locally.
 
 ## 🧩 Keeping programs in standalone files
 
