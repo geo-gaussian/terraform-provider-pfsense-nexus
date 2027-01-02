@@ -6,7 +6,7 @@ on:
     tags: ['v*']
   pull_request:
     branches: [main]
-    types: [opened, synchronize]
+    types: [opened, edited, synchronize, reopened, ready_for_review, converted_to_draft]
   workflow_dispatch:
     inputs:
       run-acceptance:
@@ -50,6 +50,15 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref || '' }}
+
+      - uses: geo-gaussian/.github/actions/pull-request-description@v1.0.0
+        if: github.event_name == 'pull_request'
+        with:
+          title: ${{ github.event.pull_request.title }}
+          body: ${{ github.event.pull_request.body }}
+          author: ${{ github.event.pull_request.user.login }}
+          is-draft: ${{ github.event.pull_request.draft }}
+          action: ${{ github.event.action }}
 
       - name: Set up Go
         uses: actions/setup-go@v7
