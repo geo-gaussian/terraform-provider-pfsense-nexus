@@ -1,0 +1,25 @@
+spell-overrides:
+  ignore-paths:
+    - panini.yaml
+    - .agents/skills/**
+    - docs/nexus.openapi.yaml
+    - '**/*.png'
+    - '**/*_gen.go'
+  dictionaries:
+    project-terms: .panini/project-terms.txt
+  ignore-patterns:
+    - '/\bcolor/g'
+    - '/\bartifact/g'
+    - '/\b(?:todo|FIXME)\b/g'
+  words:
+    - eastus
+    - parametric
+    - recompute
+    - STEP
+    - YAPF
+    - precommit
+    - repo
+    - repos
+    - linting
+    - lint
+    - gsub

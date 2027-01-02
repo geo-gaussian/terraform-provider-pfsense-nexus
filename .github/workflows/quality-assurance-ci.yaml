@@ -310,3 +310,13 @@ jobs:
         uses: actions/deploy-pages@v5
         with:
           artifact_name: ${{ needs.coverage.outputs.artifact_name }}
+
+  spelling:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref || '' }}
+
+      - uses: geo-gaussian/panini/actions/spell-check@v0.5.0
