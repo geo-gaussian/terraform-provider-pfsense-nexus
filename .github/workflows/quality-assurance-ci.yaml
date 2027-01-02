@@ -6,7 +6,7 @@ on:
     tags: ['v*']
   pull_request:
     branches: [main]
-    types: [opened, synchronize]
+    types: [opened, edited, synchronize, reopened, ready_for_review, converted_to_draft]
   workflow_dispatch:
     inputs:
       run-acceptance:
@@ -51,6 +51,15 @@ jobs:
         with:
           ref: ${{ inputs.ref || '' }}
 
+      - uses: geo-gaussian/.github/actions/pull-request-description@v1.0.1
+        if: github.event_name == 'pull_request'
+        with:
+          title: ${{ github.event.pull_request.title }}
+          body: ${{ github.event.pull_request.body }}
+          author: ${{ github.event.pull_request.user.login }}
+          is-draft: ${{ github.event.pull_request.draft }}
+          action: ${{ github.event.action }}
+
       - name: Set up Go
         uses: actions/setup-go@v7
         with:
@@ -69,7 +78,7 @@ jobs:
           cache: pnpm
 
       - name: Set up uv
-        uses: astral-sh/setup-uv@v10.4.0
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           cache-dependency-glob: scripts/format-python.ts
 
@@ -185,7 +194,7 @@ jobs:
           terraform_wrapper: false
 
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v5
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ secrets.ACCEPTANCE_AWS_ROLE_ARN }}
           aws-region: ${{ vars.ACCEPTANCE_AWS_REGION }}
@@ -218,7 +227,7 @@ jobs:
 
       - name: Refresh AWS credentials for teardown
         if: always()
-        uses: aws-actions/configure-aws-credentials@v5
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ secrets.ACCEPTANCE_AWS_ROLE_ARN }}
           aws-region: ${{ vars.ACCEPTANCE_AWS_REGION }}
